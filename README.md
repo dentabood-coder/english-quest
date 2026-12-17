@@ -8,3 +8,7 @@ An English level test and practice game for Arabic-speaking children. It is one 
 - **Players:** each player has a 4-digit PIN. Progress is saved in that device's browser.
 
 The voice and the speech recognition come from the browser. The microphone needs an `https://` address (GitHub Pages gives one) and the player's permission.
+
+## Hosting
+
+`netlify.toml` publishes the repository root on Netlify with no build step. The site asks search engines not to list it: through the `robots` meta tag, `robots.txt` and an `X-Robots-Tag` header.
