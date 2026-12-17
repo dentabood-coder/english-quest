@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="English Quest">
+<meta name="theme-color" content="#fff4e2">
+<title>English Quest</title>
+<meta name="claude:search" content="An English learning game for Arabic-speaking children: a placement test across reading, listening, writing and speaking gives a level from Starter to B2, then a desert adventure map with four stations offers practice rounds at that level. Kids hear sentences read aloud, build sentences, spell words, and read sentences aloud to the microphone, with Arabic help hints. Similar to a CEFR placement test plus a gamified language trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff4e2,#101a2e);--ink:light-dark(#2b1a0e,#f6ead8);--mut:light-dark(#7a5c40,#b8a893);
+--card:light-dark(#fffaf2,#1a2742);--line:light-dark(#efd7b4,#2c3b5c);
+--acc:light-dark(#0f7c7a,#3cc7c0);--acc2:light-dark(#e8582c,#ff8a5c);--good:light-dark(#1f8a4c,#5fd38f);--bad:light-dark(#c8402a,#ff7a66);
+--sky1:light-dark(#ffd9a0,#0b1530);--sky2:light-dark(#fff1d6,#283e66);--sun:light-dark(#ffb43d,#f3efd9);
+--d1:light-dark(#f6c98a,#3d3550);--d2:light-dark(#eeae62,#5a4244);--d3:light-dark(#dc8f45,#6e4a36);
+--path:light-dark(#fff3dc,#c9a878);--tent:light-dark(#d94f2b,#b8452a);--tentsh:light-dark(#a8381d,#7e2e1b);
+--stone:light-dark(#b9a48a,#7f7466);--stonesh:light-dark(#957f66,#5d554b);--water:light-dark(#2aa6b0,#3cc7c0);
+--wood:light-dark(#7a4a24,#5c3a20);--mud:light-dark(#c98a52,#9a6a42);--mudsh:light-dark(#a86e3c,#74502f);
+--fire:light-dark(#ef5a24,#ff6b2c);--palm:light-dark(#3f8a3a,#3f7a48);--palmsh:light-dark(#2f6c2b,#2c5a35);
+--falcon:light-dark(#8a5a33,#9b6b42);--wing:light-dark(#5e3a1e,#6e4527);--belly:light-dark(#f1dfc2,#e6d3b4);--beak:light-dark(#f2b52c,#f2b52c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Baloo Bhaijaan 2",system-ui,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.05;margin:0 0 .4em;font-weight:800}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.6vw,38px)}h3{font-size:22px}
+p{margin:.3em 0 .8em}
+.ar{direction:rtl;text-align:right;color:var(--mut);font-size:16px;display:block}
+.noar .ar{display:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:6px 16px;cursor:pointer;font-weight:600}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.pri:hover{filter:brightness(1.08);border-color:var(--acc)}
+.hot{background:var(--acc2);border-color:var(--acc2);color:#fff}
+input,select,textarea{font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:6px 12px}
+textarea{width:100%;min-height:130px;resize:vertical}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{border-radius:999px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mapbox{position:relative;background:var(--sky2)}
+.map{display:block;width:100%;height:auto;max-height:56vh}
+.map .st{cursor:pointer}
+.map .st:hover .lab,.map .st:focus .lab{fill:var(--acc2)}
+.map text{font-family:"Baloo Bhaijaan 2",system-ui,sans-serif;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px}
+.lvl{display:inline-block;background:var(--acc);color:#fff;border-radius:10px;padding:0 10px;font-weight:800}
+.stars{color:var(--acc2);letter-spacing:2px;font-size:20px}
+.stars i{font-style:normal;color:var(--line)}
+.bar{height:16px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar b{display:block;height:100%;background:var(--acc);border-radius:9px}
+.brow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:8px 0}
+.quiz{max-width:760px;margin:0 auto}
+.prog{display:flex;gap:4px;margin:6px 0 14px}
+.prog span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.prog span.d{background:var(--acc)}
+.passage{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;font-size:20px;line-height:1.5}
+.opts{display:grid;gap:10px;margin:14px 0}
+.opts button{text-align:left;font-size:19px;padding:10px 16px;min-height:54px}
+.opts button.ok{background:var(--good);border-color:var(--good);color:#fff}
+.opts button.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.big{font-size:20px;padding:10px 22px;min-height:54px}
+.speak{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.tok{display:flex;flex-wrap:wrap;gap:8px;min-height:60px;padding:10px;border:2px dashed var(--line);border-radius:16px;margin:10px 0}
+.tok button{font-size:19px}
+.fb{border-radius:16px;padding:12px 16px;margin:12px 0;font-weight:600}
+.fb.ok{background:color-mix(in srgb,var(--good) 18%,transparent)}
+.fb.no{background:color-mix(in srgb,var(--bad) 16%,transparent)}
+.w-ok{color:var(--good);font-weight:800}.w-no{color:var(--bad);text-decoration:underline wavy}
+.mic{width:96px;height:96px;border-radius:50%;font-size:17px;background:var(--acc2);border-color:var(--acc2);color:#fff}
+.mic.on{animation:pulse 1s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.note{font-size:14px;color:var(--mut)}
+.hero-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:start}
+.badge{font-size:clamp(64px,12vw,120px);font-weight:800;line-height:1;color:var(--acc2)}
+.dialog{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
+.dialog .card{max-width:420px;width:100%}
+label{display:block;font-weight:600;margin:6px 0 2px}
+.hide{display:none}
+.hw{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;padding:10px;border-radius:14px;background:var(--bg)}
+.hw.done>div{opacity:.6;text-decoration:line-through}
+.tick{width:44px;padding:0;font-size:22px;color:var(--good)}
+details{margin-inline-start:6px;align-self:center}summary{cursor:pointer;color:var(--acc);font-weight:600}
+</style>
+</head>
+<body>
+<main id="app"><div class="band"><h1>English Quest</h1><p>Loading…</p></div></main>
+<script>
+{
+// ---------- data ----------
+const LV=["Starter","A1","A2","B1","B2"];
+const LVAR=["مبتدئ تمامًا","مبتدئ","أساسي","متوسط","فوق المتوسط"];
+const LVDESC=["Knows a few words. Start with sounds, colours, numbers and simple sentences.","Understands simple sentences about everyday things.","Can read short texts and talk about past events and plans.","Can understand the main ideas of clear texts and give opinions.","Understands complex texts and expresses ideas clearly and in detail."];
+const LVDESCAR=["يعرف بعض الكلمات. ابدأ بالأصوات والألوان والأرقام والجمل البسيطة.","يفهم جملًا بسيطة عن الأشياء اليومية.","يقرأ نصوصًا قصيرة ويتحدث عن الماضي والخطط.","يفهم الأفكار الرئيسية للنصوص الواضحة ويعبّر عن رأيه.","يفهم نصوصًا معقدة ويعبّر عن أفكاره بوضوح وتفصيل."];
+const SK=[
+ {k:"read",n:"Reading",ar:"القراءة",st:"Reading Tent",how:"Read and choose the right answer.",howar:"اقرأ واختر الإجابة الصحيحة."},
+ {k:"listen",n:"Listening",ar:"الاستماع",st:"Listening Well",how:"Press play, listen, then choose.",howar:"اضغط تشغيل، استمع، ثم اختر."},
+ {k:"write",n:"Writing",ar:"الكتابة",st:"Writing Fort",how:"Build sentences and spell words.",howar:"رتّب الكلمات لتكوين جمل، واكتب الكلمات."},
+ {k:"speak",n:"Speaking",ar:"المحادثة",st:"Speaking Fire",how:"Listen, then say the sentence out loud.",howar:"استمع ثم قل الجملة بصوت عالٍ."}];
+
+// placement test: 8 per skill, two per level A1,A2,B1,B2
+const RT=[
+["Sara has a cat. The cat is white.","What colour is the cat?",["black","white","brown"],1],
+["Ali gets up at 6 o'clock. He eats breakfast and goes to school by bus.","How does Ali go to school?",["by car","on foot","by bus"],2],
+["Last weekend, Faisal visited his grandmother in Abha. The weather was cool and rainy, so they stayed at home and played games.","Why did they stay at home?",["It was rainy.","They were tired.","The shops were closed."],0],
+["Swimming pool — open 4 pm to 10 pm. Children under 10 must swim with an adult.","Who can swim alone?",["a 7-year-old boy","a 12-year-old girl","nobody"],1],
+["Although Noura had studied hard, she felt nervous before the exam. Her teacher reminded her that making mistakes is part of learning, which helped her relax.","What helped Noura relax?",["studying more","her teacher's words","leaving the exam early"],1],
+["Many people think camels store water in their humps, but this is not true. The hump actually stores fat, which the camel can use for energy when food is hard to find.","What is in a camel's hump?",["water","fat","milk"],1],
+["The museum's new exhibition, far from being a dry collection of objects, invites visitors to handle copies of ancient tools and rebuild old trade routes themselves.","The writer suggests the exhibition is…",["boring and traditional","hands-on and interactive","only for experts"],1],
+["While the app promises to help users save time, critics argue that its constant notifications have the opposite effect, pulling attention away from more important tasks.","What do critics believe?",["The app saves time.","The app distracts people.","The app is too expensive."],1]];
+const LT=[
+["I have two brothers and one sister.","How many brothers?",["one","two","three"],1],
+["The book is under the table.","Where is the book?",["on the table","under the table","next to the table"],1],
+["We're going to the beach on Friday morning, so don't forget your hat.","When are they going?",["Thursday evening","Friday morning","Saturday"],1],
+["Excuse me, how much is this bag? It's forty-five riyals.","How much is the bag?",["14 riyals","40 riyals","45 riyals"],2],
+["I was going to take the train, but it was cancelled, so my uncle drove me to the airport instead.","How did the speaker get to the airport?",["by train","by car","by bus"],1],
+["If you finish your homework early, we could go to the park before dinner.","What must happen first?",["eat dinner","finish homework","go to the park"],1],
+["Frankly, I'd have expected the film to be better, given how much praise it received. The ending felt rushed.","How does the speaker feel about the film?",["They loved it.","They are disappointed.","They haven't seen it."],1],
+["The meeting has been brought forward to Tuesday, so the report will need to be finished a day earlier than planned.","What changed?",["The meeting is later.","The meeting is earlier.","The report is cancelled."],1]];
+const WT=[
+["She ___ a teacher.","Choose the right word.",["am","is","are"],1],
+["I ___ football every day.","Choose the right word.",["play","plays","playing"],0],
+["Yesterday we ___ to the mall.","Choose the right word.",["go","went","gone"],1],
+["This is a ___ .","Choose the right words.",["car red","red car","reds car"],1],
+["I have lived in Jeddah ___ 2018.","Choose the right word.",["for","since","from"],1],
+["If it rains tomorrow, we ___ at home.","Choose the right words.",["stay","will stay","stayed"],1],
+["By the time we arrived, the film ___ .","Choose the right words.",["already started","had already started","has already started"],1],
+["She suggested ___ a taxi.","Choose the right words.",["to take","taking","take"],1]];
+const SPT=["I like apples and bananas.","Yesterday I played video games with my brother.","I usually travel to the beach with my family in the summer.","Learning a new language opens doors to different cultures."];
+const TEST_FREE="Write 3 to 5 sentences about yourself: your family, your hobbies and the food you like.";
+
+// game banks: [A1, A2, B1, B2]
+const GR=[[
+["I am hungry. I want a sandwich.","What does he want?",["water","a sandwich","a ball"],1,"أنا جائع. أريد شطيرة."],
+["The cat is under the chair.","Where is the cat?",["on the chair","under the chair","in the car"],1,"القطة تحت الكرسي."],
+["My father is tall and my mother is short.","Who is tall?",["mother","father","sister"],1,"أبي طويل وأمي قصيرة."],
+["It is hot today. Let's go swimming!","What is the weather like?",["cold","rainy","hot"],2,"الجو حار اليوم. لنذهب للسباحة!"],
+["Omar has a red bike and a blue ball.","What colour is the bike?",["red","blue","green"],0,"عمر لديه دراجة حمراء وكرة زرقاء."],
+["We eat dates and drink coffee with Grandpa.","What do they eat?",["dates","pizza","eggs"],0,"نأكل التمر ونشرب القهوة مع جدي."],
+["The shop opens at nine o'clock.","When does the shop open?",["7:00","9:00","10:00"],1,"يفتح المتجر الساعة التاسعة."],
+["I brush my teeth every morning.","When does she brush her teeth?",["every night","every morning","on Friday"],1,"أنظف أسناني كل صباح."]],[
+["Khalid wanted to buy a new phone, but it was too expensive, so he saved his money for three months.","Why did Khalid wait?",["He lost his money.","The phone cost too much.","The shop was closed."],1,"أراد خالد شراء هاتف جديد لكنه كان غاليًا، فادّخر ماله ثلاثة أشهر."],
+["Lina's flight leaves at 8:30, so she must be at the airport two hours before.","When must Lina arrive?",["6:30","8:30","10:30"],0,"تقلع طائرة لينا الساعة 8:30، ويجب أن تكون في المطار قبلها بساعتين."],
+["Please do not feed the animals.","What must you NOT do?",["take photos","give food to the animals","talk loudly"],1,"من فضلك لا تُطعم الحيوانات."],
+["The museum is closed on Mondays. On other days it opens from 10 am to 6 pm.","Can you visit on Monday?",["Yes, in the morning.","No.","Yes, after 6 pm."],1,"المتحف مغلق يوم الاثنين."],
+["Fahad is better at maths than his brother, but his brother is faster at running.","Who runs faster?",["Fahad","Fahad's brother","both"],1,"فهد أفضل في الرياضيات من أخيه، لكن أخاه أسرع في الجري."],
+["Last summer we drove from Riyadh to the Red Sea. The trip took ten hours.","How did they travel?",["by plane","by car","by boat"],1,"الصيف الماضي سافرنا بالسيارة من الرياض إلى البحر الأحمر."],
+["Sorry, I can't come to football today. I have a headache. — Yousef","Why can't Yousef come?",["He is busy.","He feels ill.","He is travelling."],1,"آسف، لا أستطيع الحضور للعب الكرة اليوم. عندي صداع."],
+["Turn left at the mosque and the bakery is on your right.","Where is the bakery?",["before the mosque","after you turn left","behind the school"],1,"انعطف يسارًا عند المسجد وستجد المخبز على يمينك."]],[
+["Scientists have discovered that sleeping well helps the brain store new information, so staying up late before an exam may actually hurt your results.","What is the main idea?",["Exams are hard.","Good sleep helps learning.","Scientists sleep a lot."],1,"النوم الجيد يساعد الدماغ على حفظ المعلومات."],
+["Even though the restaurant was crowded, the waiter stayed calm and polite, which impressed everyone at our table.","What impressed them?",["the food","the waiter's behaviour","the low prices"],1,"رغم الزحام بقي النادل هادئًا ومهذبًا."],
+["Desert plants often have small leaves or thorns instead of leaves. This reduces the amount of water they lose in the heat.","Why do desert plants have small leaves?",["to look nice","to keep water","to grow faster"],1,"نباتات الصحراء لها أوراق صغيرة لتقليل فقدان الماء."],
+["Mona was supposed to present first, but because her laptop wasn't working, the teacher let Sami go before her.","Who presented first?",["Mona","Sami","the teacher"],1,"كان من المفترض أن تبدأ منى، لكن حاسوبها تعطل."],
+["The town decided to ban cars from the old market at weekends. Shop owners were worried at first, but sales actually increased.","What happened to sales?",["They went down.","They went up.","They stayed the same."],1,"زادت المبيعات بعد منع السيارات."],
+["I'd rather stay in a small hotel near the beach than a big one in the city centre.","What does the speaker prefer?",["a big city hotel","a small beach hotel","staying at home"],1,"أفضّل فندقًا صغيرًا قرب الشاطئ."],
+["Recycling one aluminium can saves enough energy to run a TV for three hours.","What does this tell us?",["TVs use cans.","Recycling saves energy.","Cans are expensive."],1,"إعادة تدوير علبة واحدة توفر طاقة."],
+["Unless you book in advance, it is almost impossible to get tickets for the final match.","What should you do?",["buy tickets at the stadium","book early","wait until the last day"],1,"إذا لم تحجز مسبقًا فمن الصعب الحصول على تذاكر."]],[
+["Contrary to popular belief, the Great Wall of China cannot be seen from space with the naked eye. The myth lasted mainly because it was repeated in textbooks.","Why did the myth last?",["Astronauts confirmed it.","It was repeated in books.","The wall is very wide."],1,"استمرت الخرافة لأنها تكررت في الكتب."],
+["The author's latest novel, though ambitious, occasionally loses momentum in its middle chapters.","The writer's view of the novel is…",["completely negative","mostly positive, with one criticism","purely factual"],1,"الرواية طموحة لكنها تفقد زخمها أحيانًا."],
+["Remote work has blurred the line between office and home, leaving many employees struggling to switch off at the end of the day.","What problem is described?",["long journeys to work","difficulty stopping work","low salaries"],1,"صعوبة التوقف عن العمل في نهاية اليوم."],
+["Had the engineers tested the bridge more thoroughly, the cracks would have been found far earlier.","What does the sentence mean?",["The bridge was tested well.","The testing was not enough.","There were no cracks."],1,"لو اختبر المهندسون الجسر جيدًا لاكتشفوا الشقوق مبكرًا."],
+["The festival, which attracts thousands of visitors every year, has been credited with reviving the region's traditional crafts.","What effect has the festival had?",["It ended local crafts.","It brought crafts back to life.","It reduced visitors."],1,"أعاد المهرجان إحياء الحرف التقليدية."],
+["Few could have predicted that a small team of volunteers would end up mapping the entire coastline.","The result was…",["expected","surprising","a failure"],1,"لم يتوقع أحد هذه النتيجة."],
+["Critics argue that the policy, rather than reducing traffic, simply moves it to neighbouring streets.","According to critics, the policy…",["solves traffic","moves traffic elsewhere","adds parking"],1,"السياسة تنقل الزحام إلى شوارع أخرى."],
+["Her unwillingness to speak at the conference came not from a lack of knowledge but from a fear of public speaking.","Why didn't she want to speak?",["She didn't know the topic.","She was afraid of speaking in public.","She was ill."],1,"كانت تخاف من التحدث أمام الناس."]]];
+
+const GL=[[
+["pen","Which word did you hear?",["pen","Ben","pan"],0,"انتبه للفرق بين P و B"],
+["park","Which word did you hear?",["park","bark","pack"],0,"انتبه للفرق بين P و B"],
+["very","Which word did you hear?",["very","fairy","ferry"],0,"انتبه للفرق بين V و F"],
+["ship","Which word did you hear?",["sheep","ship","chip"],1,"ship قصيرة، sheep طويلة"],
+["The dog is big.","What did you hear?",["The dog is big.","The dog is pig.","The duck is big."],0,"ماذا سمعت؟"],
+["I have three pens.","How many pens?",["two","three","four"],1,"كم قلمًا؟"],
+["Please open the door.","What should you do?",["close the window","open the door","sit down"],1,"ماذا يجب أن تفعل؟"],
+["My sister is seven years old.","How old is she?",["six","seven","eleven"],1,"كم عمرها؟"]],[
+["The bus to the city centre leaves every twenty minutes.","How often does the bus leave?",["every 12 minutes","every 20 minutes","every 2 hours"],1,"كل كم دقيقة يغادر الحافلة؟"],
+["Can you buy some milk and eggs on your way home?","What should they buy?",["milk and bread","milk and eggs","eggs and rice"],1,"ماذا يشترون؟"],
+["I'm not hungry now because I had a big lunch.","Why isn't the speaker hungry?",["He is sick.","He ate a big lunch.","The food is bad."],1,"لماذا ليس جائعًا؟"],
+["The doctor said I should drink more water and rest for two days.","What did the doctor say?",["play sports","drink water and rest","eat more sweets"],1,"ماذا قال الطبيب؟"],
+["Our team lost the first match but won the next two.","How many matches did they win?",["one","two","three"],1,"كم مباراة فازوا؟"],
+["It was sunny in the morning, but it started raining in the afternoon.","What was the weather in the afternoon?",["sunny","rainy","windy"],1,"كيف كان الجو بعد الظهر؟"],
+["Turn right after the bank, and the pharmacy is opposite the park.","Where is the pharmacy?",["next to the bank","opposite the park","behind the park"],1,"أين الصيدلية؟"],
+["I usually walk to school, but today my dad drove me because it was too hot.","How did he go to school today?",["He walked.","by car","by bus"],1,"كيف ذهب إلى المدرسة اليوم؟"]],[
+["I've been learning to play the oud for about two years, and I practise every evening after dinner.","When does the speaker practise?",["in the morning","after dinner","at weekends"],1,"متى يتدرب؟"],
+["The concert was supposed to start at eight, but it was delayed by an hour because of the sandstorm.","When did the concert start?",["at seven","at eight","at nine"],2,"متى بدأ الحفل؟"],
+["If I were you, I'd apologise to him before the weekend.","The speaker is giving…",["advice","an order","a complaint"],0,"المتحدث يقدّم…"],
+["Hardly anyone came to the first meeting, so we decided to hold it online next time.","Why will the meeting be online?",["The room was small.","Few people came.","The internet is cheap."],1,"لماذا سيكون الاجتماع عبر الإنترنت؟"],
+["She'd already left by the time I got to the station.","What happened?",["They met at the station.","She left before he arrived.","He arrived first."],1,"ماذا حدث؟"],
+["Make sure you switch off the lights before you leave, otherwise the bill will be huge.","Why switch off the lights?",["to sleep","to save money","to see better"],1,"لماذا نطفئ الأنوار؟"],
+["The new library has a quiet floor for studying and a café on the ground floor.","Where is the café?",["on the top floor","on the ground floor","outside"],1,"أين المقهى؟"],
+["I don't mind waiting, as long as the food is worth it.","The speaker is…",["angry about waiting","happy to wait","leaving now"],1,"المتحدث…"]],[
+["Had I known about the traffic, I would have left an hour earlier.","What does the speaker mean?",["He left early.","He didn't know about the traffic.","There was no traffic."],1,"ماذا يقصد المتحدث؟"],
+["The proposal sounds promising on paper, but I'm not convinced it'll work in practice.","How does the speaker feel?",["fully supportive","doubtful","angry"],1,"ما شعور المتحدث؟"],
+["Not only did she win the race, but she also broke the national record.","What happened?",["She only won.","She won and set a record.","She lost."],1,"ماذا حدث؟"],
+["We're running short of time, so let's skip the introductions and get straight to the point.","The speaker wants to…",["introduce everyone","start the main topic","end the meeting"],1,"المتحدث يريد…"],
+["It's not that I dislike the city. I just find the noise exhausting after a while.","What is the problem with the city?",["He hates it.","The noise tires him.","It is too expensive."],1,"ما المشكلة في المدينة؟"],
+["The results, while encouraging, need to be confirmed by a larger study.","The results are…",["final","promising but not certain","wrong"],1,"النتائج…"],
+["I'd sooner walk than wait another forty minutes for the bus.","The speaker prefers to…",["wait for the bus","walk","take a taxi"],1,"المتحدث يفضّل…"],
+["Despite the heavy rain, the match went ahead as planned.","The match…",["was cancelled","happened","was delayed"],1,"المباراة…"]]];
+
+const GW=[
+["I like to play football.","She is my sister.","The sun is hot.","We go to school by bus.","He has a big dog.","My mother cooks rice.","They are in the park.","I can see a bird."],
+["We went to the beach last Friday.","My brother is taller than me.","I am going to visit my grandmother.","She didn't finish her homework.","There are many shops in the mall.","What time does the film start?","He usually drinks tea after lunch.","Can you help me with this bag?"],
+["I have never been to London before.","If it rains we will stay at home.","She has been studying English since 2020.","The book that I borrowed was really interesting.","We were watching TV when the lights went out.","You should drink more water when it is hot.","He asked me where I lived.","I am used to waking up early."],
+["Had I known you were coming I would have cooked.","The report must be finished by Thursday.","Not only is he clever but he is also kind.","She regrets not studying harder for the exam.","The city where I grew up has changed a lot.","I would rather you didn't tell anyone.","By next year they will have built the new stadium.","It is said that the castle is very old."]];
+const GSP=[
+["cat","book","apple","green","water","house","happy","school"],
+["because","friend","beautiful","Wednesday","weather","kitchen","holiday","people"],
+["different","environment","necessary","comfortable","government","business","temperature","separate"],
+["accommodation","embarrassed","rhythm","guarantee","occasionally","recommend","definitely","immediately"]];
+const GS=[
+["I like pizza and apples.","My bag is blue.","Please pass the pen.","I play in the park.","This is my brother.","The baby is very happy.","I have a pet parrot.","We visit Grandpa every Friday."],
+["Yesterday I played football with my friends.","Could you open the window, please?","My favourite food is chicken kabsa.","I want to be a pilot when I grow up.","The weather is very hot in the summer.","We bought vegetables at the market.","He brushes his teeth before bed.","People in my city are very friendly."],
+["I have been practising English every day this month.","If I had more free time, I would learn to paint.","The best part of the trip was the view from the mountain.","I prefer reading books to watching television.","Could you tell me how to get to the library?","We should protect the environment for the future.","My brother and I often play video games together.","Practice makes perfect, so I never give up."],
+["Technology has completely changed the way we communicate.","Although it was difficult, the experience taught me a lot.","I strongly believe that everyone deserves a good education.","The teacher's explanation was surprisingly clear and practical.","Visiting historical places helps us appreciate our heritage.","Public transport should be cheaper and more reliable.","Despite the challenges, the volunteers never lost their enthusiasm.","Developing good habits requires patience and persistence."]];
+const FREEP=["Write about your family. Who is in your family? What do they like?","Write about your last holiday. Where did you go and what did you do?","Describe your favourite place in Saudi Arabia and explain why you like it.","Should students have homework every day? Give your opinion with reasons."];
+const FREEPAR=["اكتب عن عائلتك. من هم أفراد عائلتك؟ ماذا يحبون؟","اكتب عن عطلتك الأخيرة. أين ذهبت وماذا فعلت؟","صف مكانك المفضل في السعودية واشرح لماذا تحبه.","هل يجب أن يكون للطلاب واجب كل يوم؟ اكتب رأيك مع الأسباب."];
+
+// Starter tier (Pre-A1) goes first, so bank index = player level (0 Starter … 4 B2)
+GR.unshift([
+["a red apple","What colour is the apple?",["red","blue","yellow"],0,"تفاحة حمراء"],
+["I have two cats.","How many cats?",["one","two","three"],1,"عندي قطتان."],
+["This is a big dog.","Is the dog big or small?",["big","small"],0,"هذا كلب كبير."],
+["The ball is green.","What is green?",["the ball","the car","the bag"],0,"الكرة خضراء."],
+["I am a boy. My name is Saad.","What is his name?",["Sami","Saad","Salem"],1,"أنا ولد. اسمي سعد."],
+["Look! A bird in the tree.","Where is the bird?",["in the tree","in the car","in the house"],0,"انظر! عصفور في الشجرة."],
+["I like milk.","What does he like?",["juice","milk","tea"],1,"أحب الحليب."],
+["The sun is yellow.","What colour is the sun?",["yellow","black","pink"],0,"الشمس صفراء."],
+["Sit down, please.","What should you do?",["stand up","sit down","run"],1,"اجلس من فضلك."],
+["I have one nose and two eyes.","How many eyes?",["one","two","three"],1,"عندي أنف واحد وعينان."]]);
+GR[1].push(
+["Mona has long black hair.","What is Mona's hair like?",["short and brown","long and black","long and yellow"],1,"شعر منى طويل وأسود."],
+["There are four chairs and one table in the kitchen.","How many chairs are there?",["one","three","four"],2,"في المطبخ أربعة كراسٍ وطاولة واحدة."],
+["Today is Friday. We go to the mosque.","What day is it?",["Monday","Friday","Sunday"],1,"اليوم الجمعة. نذهب إلى المسجد."],
+["My brother can swim, but he can't ride a bike.","What can't he do?",["swim","ride a bike","run"],1,"أخي يستطيع السباحة لكنه لا يستطيع ركوب الدراجة."]);
+GR[2].push(
+["Nasser's birthday party is on Thursday at 7 pm at his uncle's house. Please bring a game to play!","What should guests bring?",["food","a game","money"],1,"حفلة ناصر يوم الخميس. أحضر لعبة معك."],
+["The library is quieter than the café, so Reem does her homework there.","Why does Reem study in the library?",["It is quieter.","It has food.","It is near her house."],0,"المكتبة أهدأ من المقهى."],
+["We were going to have a picnic, but it was too windy, so we watched a film instead.","What did they do?",["had a picnic","watched a film","went shopping"],1,"كان الجو عاصفًا فشاهدوا فيلمًا بدل النزهة."],
+["To make tea, boil the water first, then add the tea bag and wait three minutes.","What do you do first?",["add the tea bag","boil the water","wait three minutes"],1,"لعمل الشاي: أولًا اغلِ الماء."]);
+GL.unshift([
+["blue","Which colour did you hear?",["blue","black","brown"],0,"أي لون سمعت؟"],
+["five","Which number did you hear?",["four","five","nine"],1,"أي رقم سمعت؟"],
+["bag","Which word did you hear?",["bag","back","pack"],0,"انتبه للفرق بين B و P"],
+["pig","Which word did you hear?",["pig","big","bag"],0,"انتبه للفرق بين P و B"],
+["ten","Which number did you hear?",["two","ten","twelve"],1,"أي رقم سمعت؟"],
+["fish","Which word did you hear?",["fish","dish","wish"],0,"أي كلمة سمعت؟"],
+["Good morning!","What did you hear?",["Good night!","Good morning!","Goodbye!"],1,"ماذا سمعت؟"],
+["cat","Which animal did you hear?",["cat","cow","camel"],0,"أي حيوان سمعت؟"],
+["camel","Which animal did you hear?",["cat","cow","camel"],2,"أي حيوان سمعت؟"],
+["Stand up.","What should you do?",["sit down","stand up","open the book"],1,"ماذا يجب أن تفعل؟"]]);
+GL[1].push(
+["thin","Which word did you hear?",["thin","tin","sin"],0,"انتبه لصوت TH"],
+["full","Which word did you hear?",["fool","full","fall"],1,"انتبه للحروف المتحركة"],
+["The red car is fast.","What colour is the car?",["red","blue","white"],0,"ما لون السيارة؟"],
+["I go to bed at nine.","When does he go to bed?",["at five","at nine","at ten"],1,"متى ينام؟"]);
+GL[2].push(
+["My cousin is coming to stay with us for a week in March.","How long will the cousin stay?",["a day","a week","a month"],1,"كم مدة إقامة ابن العم؟"],
+["The film was so funny that we couldn't stop laughing.","What was the film like?",["sad","scary","funny"],2,"كيف كان الفيلم؟"],
+["Please don't run in the corridor. Walk slowly.","What should you do in the corridor?",["run","walk slowly","shout"],1,"ماذا تفعل في الممر؟"],
+["I lost my keys, but I found them under the sofa.","Where were the keys?",["in the car","under the sofa","on the table"],1,"أين كانت المفاتيح؟"]);
+GW.unshift(["I am happy.","It is a cat.","I like milk.","This is my bag.","The car is red.","I can run.","She is my mom.","We play ball.","He is tall.","I see a dog."]);
+GW[1].push("Is this your pen?","My cat is very small.","We eat dinner at home.","There is a bird in the tree.");
+GW[2].push("I was born in Riyadh.","She is the best player in the team.","We have to wear a uniform.","How much does this bag cost?");
+GSP.unshift(["red","dog","sun","bed","pen","cup","bus","big","map","fan"]);
+GSP[1].push("family","yellow","orange","teacher");
+GSP[2].push("Thursday","delicious","favourite","tomorrow");
+GS.unshift(["Hello!","I am happy.","It is a cat.","I like milk.","Good morning!","Thank you very much.","I can run.","The sun is hot.","Goodbye, teacher!","This is my pen."]);
+GS[1].push("Open your book, please.","I am nine years old.","The camel is very tall.","Can I have some water?");
+GS[2].push("Last weekend we went to the desert.","I am better at drawing than my sister.","Could you speak more slowly, please?","I usually wake up at seven o'clock.");
+FREEP.unshift("Write 2 or 3 short sentences: What is your name? How old are you? What do you like?");
+FREEPAR.unshift("اكتب جملتين أو ثلاث: ما اسمك؟ كم عمرك؟ ماذا تحب؟");
+// daily homework habit per level
+const DAILY=[
+["Name 5 things in your room in English, out loud. Then write them in your notebook.","سمِّ ٥ أشياء في غرفتك بالإنجليزي بصوت عالٍ، ثم اكتبها في دفترك."],
+["Write 3 short sentences about your day (I woke up… I ate… I played…).","اكتب ٣ جمل قصيرة عن يومك."],
+["Read a short English story or comic for 10 minutes. Write 3 new words you found.","اقرأ قصة إنجليزية قصيرة ١٠ دقائق واكتب ٣ كلمات جديدة."],
+["Watch a 5-minute English video for kids and write 3 things you learned.","شاهد فيديو إنجليزي ٥ دقائق واكتب ٣ أشياء تعلمتها."],
+["Write a paragraph (6–8 sentences) giving your opinion about a topic you like.","اكتب فقرة من ٦ إلى ٨ جمل تعطي فيها رأيك في موضوع تحبه."]];
+const TIP_BUILD=["English order is usually: who + does + what + where + when. Questions start with a question word or a helper like Is, Can, Do.","الترتيب في الإنجليزي غالبًا: الفاعل + الفعل + المفعول + المكان + الزمان. والسؤال يبدأ بكلمة سؤال أو Is / Can / Do."];
+const TIP_SPELL=["Say the word slowly and write one sound at a time. Watch out for silent letters and double letters.","انطق الكلمة ببطء واكتب كل صوت. انتبه للحروف الصامتة والحروف المكررة."];
+const TIP_SAY=["Listen to the sentence again and copy the sounds. Say the red words slowly, then the whole sentence.","استمع للجملة مرة أخرى وقلّد الأصوات. قل الكلمات الحمراء ببطء ثم الجملة كاملة."];
+
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const hash=s=>{let x=5381;for(const c of "eq:"+s)x=(Math.imul(x,33)^c.charCodeAt(0))>>>0;return x.toString(36)};
+const NUM={zero:"0",one:"1",two:"2",three:"3",four:"4",five:"5",six:"6",seven:"7",eight:"8",nine:"9",ten:"10",eleven:"11",twelve:"12",twenty:"20"};
+const norm=s=>String(s).toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean).map(w=>NUM[w]||w.replace(/'/g,""));
+function matchWords(target,said){
+ const a=norm(target),b=norm(said),m=a.length,n=b.length;
+ const d=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+ for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+ const ok=new Array(m).fill(false);let i=0,j=0;
+ while(i<m&&j<n){if(a[i]===b[j]){ok[i]=true;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
+ const shown=String(target).split(/\s+/);
+ return{shown,ok:shown.map((w,k)=>ok[k]),pct:m?ok.filter(Boolean).length/m:0};
+}
+const starsHtml=n=>`<span class="stars" aria-label="${n} of 5 stars">${"★".repeat(n)}<i>${"★".repeat(5-n)}</i></span>`;
+const today=()=>new Date().toLocaleDateString();
+
+// ---------- state ----------
+let S={players:[],cur:null,unl:null,view:"home",ar:true};
+let T=null,G=null,dlg=null;
+let tts=null,dict=null,sample=null,db=null,uid=null;
+let listening=false,said="",partial="",dictDenied=false,speakResult=null,busy=false;
+
+function rawPlayer(){return S.players.find(p=>p.id===S.cur)||null}
+function player(){const p=rawPlayer();return p&&(!p.pin||S.unl===p.id)?p:null}
+function newPlayer(name,age,pin){return{id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,age,pin:pin?hash(pin):null,tested:false,lv:{read:1,listen:1,write:1,speak:1},est:false,stars:{read:0,listen:0,write:0,speak:0},xp:0,rounds:0,seen:{},hw:{tasks:[],items:[]},u:Date.now()}}
+function fix(p){p.seen=p.seen||{};p.hw=p.hw||{tasks:[],items:[]};p.hw.tasks=p.hw.tasks||[];p.hw.items=p.hw.items||[];return p}
+
+function saveLocal(){try{localStorage.setItem("eq-players",JSON.stringify(S.players));localStorage.setItem("eq-cur",S.cur||"");localStorage.setItem("eq-ar",S.ar?"1":"0")}catch(e){}}
+function save(p){if(p)p.u=Date.now();saveLocal();if(db&&uid&&p){db.doc("data/users/"+uid+"/"+p.id).set(JSON.parse(JSON.stringify(p))).catch(()=>{})}}
+function loadLocal(){try{const a=JSON.parse(localStorage.getItem("eq-players")||"[]");if(Array.isArray(a))S.players=a.map(fix);S.cur=localStorage.getItem("eq-cur")||null;const ar=localStorage.getItem("eq-ar");if(ar!==null)S.ar=ar==="1"}catch(e){}}
+
+// ---------- speech ----------
+function webSay(text,rate){try{const s=window.speechSynthesis;if(!s)return false;s.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate;const v=s.getVoices().find(v=>/^en[-_]US/i.test(v.lang))||s.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;s.speak(u);return true}catch(e){return false}}
+function say(text,slow){const rate=slow?0.75:0.95;if(tts){tts.speak(text,{language:"en",rate,voice:"airy"}).catch(e=>{if(e&&e.code==="not_granted")tts=null;if(!(e&&e.code==="viewer_stopped"))webSay(text,rate)})}else webSay(text,rate)}
+const playBtn=(t,label)=>`<button data-a="sayT" data-v="${esc(t)}">${label||"▶ Play"}</button>`;
+
+// ---------- views ----------
+const app=$("#app");
+function render(){
+ document.body.classList.toggle("noar",!S.ar);
+ const v={home:vHome,test:vTest,result:vResult,play:vPlay,review:vReview}[S.view]||vHome;
+ app.innerHTML=v()+(dlg?vDialog():"");
+ const f=app.querySelector("[data-focus]");if(f)f.focus();
+}
+function header(){
+ const p=player();
+ return `<div class="band" style="padding-bottom:10px"><div class="wrap top">
+ <h1 style="margin:0">English Quest <span class="ar" style="display:inline;font-size:22px">رحلة الإنجليزي</span></h1>
+ <div class="row">${S.view!=="home"?`<button data-a="home">Map</button>`:""}
+ <button data-a="toggleAr" aria-pressed="${S.ar}">${S.ar?"Arabic help: on":"Arabic help: off"}</button>
+ ${p?`<button data-a="lock">${esc(p.name)} · Switch player</button>`:""}</div></div></div>`;
+}
+function overall(p){const v=SK.map(s=>p.lv[s.k]);return Math.round(v.reduce((a,b)=>a+b,0)/4)}
+function hwLeft(p){return p.hw.tasks.filter(t=>!t.done).length}
+
+function mapSvg(p){
+ const st=[[230,405],[430,368],[640,335],[860,305]];
+ const lab=(i,x,y)=>{const s=SK[i];const lv=p?LV[p.lv[s.k]]:"";return `<text class="lab" x="${x}" y="${y+34}" text-anchor="middle" font-size="32" fill="var(--ink)">${s.st}</text>${p&&p.tested?`<text x="${x}" y="${y+64}" text-anchor="middle" font-size="26" fill="var(--acc)">${lv}</text>`:""}`};
+ return `<svg class="map" viewBox="0 0 1000 520" role="img" aria-label="Desert map with four learning stations">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient></defs>
+<rect width="1000" height="520" fill="url(#sky)"/>
+<circle cx="820" cy="110" r="58" fill="var(--sun)"/>
+<path d="M0 290 C150 240 300 270 450 252 C600 232 800 262 1000 232 V520 H0Z" fill="var(--d1)"/>
+<path d="M0 360 C200 318 380 378 560 338 C720 302 860 348 1000 326 V520 H0Z" fill="var(--d2)"/>
+<path d="M0 440 C220 410 420 460 640 428 C800 405 900 438 1000 428 V520 H0Z" fill="var(--d3)"/>
+<path d="M110 470 C180 440 200 412 230 408 S380 372 430 370 S580 338 640 338 S800 308 860 308" stroke="var(--path)" stroke-width="9" stroke-dasharray="2 18" stroke-linecap="round" fill="none"/>
+<ellipse cx="520" cy="380" rx="70" ry="12" fill="var(--water)" opacity=".85"/>
+${[[505,378,1],[548,382,.8]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 C4 -40 -4 -80 6 -120" stroke="var(--wood)" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M6 -120 C-20 -132 -44 -122 -60 -98 C-38 -112 -16 -116 6 -120Z" fill="var(--palm)"/><path d="M6 -120 C30 -134 56 -124 70 -100 C48 -114 26 -116 6 -120Z" fill="var(--palmsh)"/><path d="M6 -120 C-8 -146 -30 -152 -48 -146 C-26 -140 -10 -132 6 -120Z" fill="var(--palmsh)"/><path d="M6 -120 C20 -148 44 -156 60 -148 C40 -142 22 -132 6 -120Z" fill="var(--palm)"/></g>`).join("")}
+<g transform="translate(95 470)"><rect x="-5" y="-50" width="10" height="50" fill="var(--wood)"/><g transform="translate(0 -50)">
+<path d="M-8 -26 L-20 10 L6 10 L4 -24Z" fill="var(--wing)"/><ellipse cx="0" cy="-60" rx="26" ry="38" fill="var(--falcon)"/><ellipse cx="7" cy="-52" rx="15" ry="27" fill="var(--belly)"/>
+<path d="M-22 -82 C-42 -42 -30 -10 -6 0 C-14 -30 -10 -60 -22 -82Z" fill="var(--wing)"/><circle cx="6" cy="-104" r="20" fill="var(--falcon)"/>
+<path d="M2 -100 q8 10 0 20" stroke="var(--wing)" stroke-width="5" fill="none"/><circle cx="13" cy="-108" r="5.5" fill="#fff"/><circle cx="14.5" cy="-108" r="3" fill="#1a1208"/>
+<path d="M24 -106 q14 2 8 15 q-4 -8 -10 -8Z" fill="var(--beak)"/><path d="M-4 -2 v8 M8 -2 v8" stroke="var(--beak)" stroke-width="4"/></g></g>
+<g class="st" data-a="play" data-v="read" tabindex="0" role="button" aria-label="Play reading"><g transform="translate(${st[0]})"><path d="M-62 0 L0 -84 L62 0Z" fill="var(--tent)"/><path d="M0 -84 L62 0 H0Z" fill="var(--tentsh)"/><path d="M-16 0 L0 -38 L16 0Z" fill="var(--wood)"/><path d="M-30 -48 h24 v18 h-24Z M6 -48 h24 v18 h-24Z" fill="var(--belly)"/><path d="M0 -84 v-22 l22 8 l-22 8" fill="var(--acc)"/></g>${lab(0,...st[0])}</g>
+<g class="st" data-a="play" data-v="listen" tabindex="0" role="button" aria-label="Play listening"><g transform="translate(${st[1]})"><rect x="-34" y="-40" width="68" height="40" rx="4" fill="var(--stone)"/><rect x="0" y="-40" width="34" height="40" rx="2" fill="var(--stonesh)"/><ellipse cx="0" cy="-40" rx="34" ry="9" fill="var(--water)"/><rect x="-32" y="-96" width="6" height="56" fill="var(--wood)"/><rect x="26" y="-96" width="6" height="56" fill="var(--wood)"/><path d="M-48 -92 L0 -120 L48 -92Z" fill="var(--tentsh)"/><path d="M0 -92 v30" stroke="var(--wood)" stroke-width="2"/><rect x="-7" y="-64" width="14" height="12" rx="2" fill="var(--wood)"/></g>${lab(1,...st[1])}</g>
+<g class="st" data-a="play" data-v="write" tabindex="0" role="button" aria-label="Play writing"><g transform="translate(${st[2]})"><path d="M-50 0 V-72 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 l10 -14 l10 14 V0Z" fill="var(--mud)"/><rect x="12" y="-72" width="38" height="72" fill="var(--mudsh)"/><path d="M-12 0 v-26 a12 12 0 0 1 24 0 v26Z" fill="var(--wood)"/><path d="M-36 -50 l6 -10 l6 10Z M24 -50 l6 -10 l6 10Z" fill="var(--wood)"/></g>${lab(2,...st[2])}</g>
+<g class="st" data-a="play" data-v="speak" tabindex="0" role="button" aria-label="Play speaking"><g transform="translate(${st[3]})"><ellipse cx="0" cy="-2" rx="40" ry="8" fill="var(--stonesh)"/><rect x="-30" y="-12" width="60" height="10" rx="5" fill="var(--wood)" transform="rotate(12)"/><rect x="-30" y="-12" width="60" height="10" rx="5" fill="var(--wood)" transform="rotate(-12)"/><path d="M0 -8 C-24 -30 -8 -52 0 -74 C8 -52 26 -34 0 -8Z" fill="var(--fire)"/><path d="M0 -12 C-10 -24 -2 -38 0 -48 C6 -36 12 -24 0 -12Z" fill="var(--sun)"/><path d="M30 -110 h70 a14 14 0 0 1 14 14 v16 a14 14 0 0 1 -14 14 h-50 l-14 12 v-12 h-6 a14 14 0 0 1 -14 -14 v-16 a14 14 0 0 1 14 -14Z" fill="var(--card)"/><text x="65" y="-80" text-anchor="middle" font-size="24" fill="var(--ink)">Hello!</text></g>${lab(3,...st[3])}</g>
+</svg>`;
+}
+
+function vHome(){
+ const p=player();
+ let body="";
+ if(!p){body=`<div class="card"><h2>Who is playing?</h2><span class="ar">من سيلعب؟ اختر اسمك وأدخل رقمك السري.</span>
+  <p>Tap your name. Each player has a secret 4-digit PIN, so only you can play as you.</p>
+  <div class="row">${S.players.map(x=>`<button class="big" data-a="pick" data-v="${x.id}">${esc(x.name)}</button>`).join("")}<button class="pri big" data-a="addDlg">+ New player</button></div></div>`}
+ else if(!p.tested){body=`<div class="card"><h2>Hi ${esc(p.name)}! First, find your level.</h2><span class="ar">مرحبًا ${esc(p.name)}! أولًا، لنعرف مستواك في الإنجليزي.</span><p>The level test has four parts: reading, listening, writing and speaking. It takes about 15 minutes. Do it alone and don't guess: it is fine to say “I don't know”. Then every game question will be at your level.</p><span class="ar">الاختبار أربعة أجزاء ويستغرق حوالي ١٥ دقيقة. حلّه وحدك ولا تخمّن، فكل أسئلة اللعبة بعده ستكون على مستواك.</span><div class="row"><button class="hot big" data-a="startTest">Start the level test</button><button data-a="skipTest">Skip, start at Starter</button></div></div>`}
+ else{const left=hwLeft(p);
+  body=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(p.name)}'s quest · <span class="lvl">${LV[overall(p)]}</span></h2><div class="row"><span><b>${p.xp}</b> XP</span><button data-a="startTest">Retake level test</button></div></div>
+  ${!p.pin?`<p class="fb no">No PIN yet: anyone can play as ${esc(p.name)}. <button data-a="setPinDlg">Set a PIN</button></p>`:""}
+  ${vHomework(p)}
+  <h3 style="margin-top:22px">Play a round</h3><span class="ar">كل محطة تعطيك أسئلة على مستواك أنت. اجمع ٥ نجوم لتنتقل للمستوى التالي.</span><p class="note">Each station only asks questions from your own level. Score 4 or 5 out of 5 to earn a star; 5 stars move you up a level.${left?" Finish your homework for bonus XP.":""}</p>
+  <div class="grid">${SK.map(s=>`<div class="card"><h3>${s.n} <span class="ar" style="display:inline">${s.ar}</span></h3><div class="row" style="justify-content:space-between"><span class="lvl">${LV[p.lv[s.k]]} questions</span>${starsHtml(p.stars[s.k])}</div><p class="note">${s.how}</p><button class="pri" style="width:100%" data-a="play" data-v="${s.k}">Play ${s.n.toLowerCase()}</button></div>`).join("")}</div>`}
+ return header()+`<div class="mapbox">${mapSvg(p)}</div><div class="band"><div class="wrap">${body}</div></div>`;
+}
+function vHomework(p){
+ const t=p.hw.tasks,items=p.hw.items;
+ if(!t.length&&!items.length)return `<div class="card" style="margin-top:14px"><h3>Homework</h3><p class="note">No homework yet. Play a round: your mistakes become your homework.</p><span class="ar">لا يوجد واجب بعد. العب جولة وستصبح أخطاؤك واجبك.</span></div>`;
+ return `<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Homework</h3><span class="note">${hwLeft(p)} of ${t.length} tasks left</span></div><span class="ar">الواجب: تمارين من أخطائك. أنجز كل مهمة ثم اضغط عليها.</span>
+ ${items.length?`<div class="fb ok" style="font-weight:400"><b>Practice your mistakes in the game:</b> ${items.length} question${items.length>1?"s":""} you got wrong. Answer them all correctly to clear them (+30 XP).<div style="margin-top:8px"><button class="hot" data-a="hwRound">Do homework practice</button></div></div>`:""}
+ <div style="display:grid;gap:8px;margin-top:10px">${t.map((x,i)=>`<div class="hw ${x.done?"done":""}"><button class="tick" data-a="hwTick" data-v="${i}" aria-pressed="${!!x.done}" aria-label="Mark task done">${x.done?"✓":""}</button><div><div>${esc(x.en)}</div>${x.ar?`<span class="ar">${esc(x.ar)}</span>`:""}${x.say?`<div class="row" style="margin-top:4px">${playBtn(x.say,"▶ Listen")}${playBtn(x.say,"Slowly").replace('data-a="sayT"','data-a="sayT" data-slow="1"')}${x.hide?`<details><summary>Check my answer</summary>${esc(x.say)}</details>`:""}</div>`:""}<div class="note">${esc(x.from||"")} · ${esc(x.date||"")}</div></div></div>`).join("")}</div>
+ ${t.some(x=>x.done)?`<button class="note" data-a="hwClear" style="margin-top:10px">Clear finished tasks</button>`:""}</div>`;
+}
+
+function vDialog(){
+ if(dlg.type==="add")return `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dt"><form class="card" id="addForm"><h3 id="dt">New player</h3><label for="pname">Name</label><input id="pname" required maxlength="24" data-focus autocomplete="off" style="width:100%"><label for="page">Age</label><select id="page" style="width:100%">${[6,7,8,9,10,11,12,13,14,15,16,17].map(a=>`<option ${a===9?"selected":""}>${a}</option>`).join("")}</select><label for="ppin">Secret PIN (4 digits)</label><input id="ppin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off" style="width:100%"><p class="note">Only this player should know the PIN.</p>${dlg.err?`<p class="fb no">${esc(dlg.err)}</p>`:""}<div class="row" style="margin-top:14px"><button class="pri" type="submit">Create</button><button type="button" data-a="closeDlg">Cancel</button></div></form></div>`;
+ if(dlg.type==="pin"){const p=S.players.find(x=>x.id===dlg.id);
+  if(dlg.reset)return `<div class="dialog" role="dialog" aria-modal="true"><form class="card" id="resetForm"><h3>Grown-ups only</h3><p>To remove ${esc(p.name)}'s PIN, type <b>RESET</b>. Their level and homework stay.</p><input id="rst" autocomplete="off" data-focus style="width:100%"><div class="row" style="margin-top:14px"><button class="hot" type="submit">Remove PIN</button><button type="button" data-a="closeDlg">Cancel</button></div></form></div>`;
+  return `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pt"><form class="card" id="pinForm"><h3 id="pt">Hi ${esc(p.name)}! Enter your PIN</h3><span class="ar">أدخل رقمك السري</span><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" data-focus style="width:100%;font-size:24px;letter-spacing:8px">${dlg.err?`<p class="fb no">${esc(dlg.err)}</p>`:""}<div class="row" style="margin-top:14px"><button class="pri" type="submit">Open</button><button type="button" data-a="closeDlg">Cancel</button><button type="button" class="note" data-a="forgot">Forgot PIN?</button></div></form></div>`}
+ if(dlg.type==="setpin")return `<div class="dialog" role="dialog" aria-modal="true"><form class="card" id="setPinForm"><h3>Set your PIN</h3><input id="npin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off" data-focus style="width:100%"><div class="row" style="margin-top:14px"><button class="pri" type="submit">Save</button><button type="button" data-a="closeDlg">Cancel</button></div></form></div>`;
+ if(dlg.type==="del"){const p=player();return `<div class="dialog" role="dialog" aria-modal="true"><div class="card"><h3>Remove ${esc(p&&p.name)}?</h3><p>Their level, stars and homework will be deleted.</p><div class="row"><button class="hot" data-a="delYes" data-focus>Remove</button><button data-a="closeDlg">Cancel</button></div></div></div>`}
+ return "";
+}
+
+// ---------- test ----------
+function buildTest(){
+ const steps=[];
+ RT.forEach(q=>steps.push({t:"mcq",sk:"read",q}));
+ LT.forEach(q=>steps.push({t:"mcq",sk:"listen",q}));
+ WT.forEach(q=>steps.push({t:"mcq",sk:"write",q}));
+ if(sample)steps.push({t:"free",sk:"write"});
+ if(dict&&!dictDenied)SPT.forEach(s=>steps.push({t:"say",sk:"speak",s}));
+ return{steps,i:0,sc:{read:0,listen:0,write:0},sp:0,spDone:0,free:null,text:""};
+}
+const SECT={read:["Part 1 · Reading","الجزء الأول: القراءة — اقرأ النص واختر الإجابة."],listen:["Part 2 · Listening","الجزء الثاني: الاستماع — اضغط تشغيل واستمع، ثم اختر. يمكنك الاستماع مرتين."],write:["Part 3 · Writing","الجزء الثالث: الكتابة — اختر الكلمة الصحيحة."],speak:["Part 4 · Speaking","الجزء الرابع: المحادثة — استمع للجملة ثم اضغط الميكروفون وقلها."]};
+function vTest(){
+ const st=T.steps[T.i];const n=T.steps.length;
+ const prog=`<div class="prog" aria-label="Question ${T.i+1} of ${n}">${T.steps.map((_,k)=>`<span class="${k<T.i?"d":""}"></span>`).join("")}</div>`;
+ const sec=SECT[st.sk];
+ let inner="";
+ if(st.t==="mcq"){const [text,q,o]=st.q;
+  inner=(st.sk==="listen"?`<div class="speak"><button class="pri big" data-a="sayT" data-v="${esc(text)}">▶ Play</button><button data-a="sayT" data-v="${esc(text)}" data-slow="1">Play slowly</button></div>`:`<div class="passage">${esc(text)}</div>`)+
+  `<h3 style="margin-top:16px">${esc(q)}</h3><div class="opts">${o.map((x,k)=>`<button data-a="tAns" data-v="${k}">${esc(x)}</button>`).join("")}<button data-a="tAns" data-v="-1" class="note">I don't know · لا أعرف</button></div>`}
+ else if(st.t==="free"){inner=`<h3>${TEST_FREE}</h3><span class="ar">اكتب من ٣ إلى ٥ جمل عن نفسك: عائلتك، هواياتك، والأكل الذي تحبه.</span><textarea id="freeTxt" data-focus>${esc(T.text)}</textarea><div class="row"><button class="pri big" data-a="tFree" ${busy?"disabled":""}>${busy?"Checking…":"Done"}</button><button data-a="tFreeSkip">Skip this</button></div>`}
+ else if(st.t==="say"){inner=sayBlock(st.s,true)}
+ return header()+`<div class="band"><div class="quiz"><h2>${sec[0]}</h2><span class="ar">${sec[1]}</span>${prog}${inner}</div></div>`;
+}
+function sayBlock(s,isTest){
+ const r=speakResult;
+ return `<div class="passage">${r?r.shown.map((w,k)=>`<span class="${r.ok[k]?"w-ok":"w-no"}">${esc(w)}</span>`).join(" "):esc(s)}</div>
+ <div class="speak"><button data-a="sayT" data-v="${esc(s)}">▶ Hear it</button><button data-a="sayT" data-v="${esc(s)}" data-slow="1">Slowly</button></div>
+ ${dict&&!dictDenied?`<div class="row" style="gap:16px"><button class="mic ${listening?"on":""}" data-a="mic" aria-pressed="${listening}">${listening?"Stop":"Speak"}</button><div style="flex:1"><div class="note">You said:</div><div id="said" style="font-size:19px;min-height:30px">${esc((said+" "+partial).trim())||"…"}</div></div></div>
+ ${r?`<div class="fb ${r.pct>=.75?"ok":"no"}">${Math.round(r.pct*100)}% of the words matched. ${r.pct>=.75?"Great job!":"Try the red words again."}</div><div class="row"><button data-a="mic">Try again</button><button class="pri big" data-a="${isTest?"tSayNext":"gSayNext"}">Next</button></div>`:(isTest?`<button class="note" data-a="tSaySkip">Skip this sentence</button>`:"")}`
+ :`<p class="note">The microphone isn't available here, so this is practice only: say the sentence out loud, then tap a button.</p><span class="ar">الميكروفون غير متاح هنا، قلها بصوت عالٍ ثم اضغط.</span><div class="row"><button class="pri big" data-a="selfOk">I said it!</button><button data-a="selfNo">Too hard</button></div>`}`;
+}
+function tNext(){T.i++;said="";partial="";speakResult=null;if(T.i>=T.steps.length)finishTest();else render()}
+function finishTest(){
+ const p=player();const c=x=>[0,0,1,1,2,2,3,3,4][x];
+ p.lv.read=c(T.sc.read);p.lv.listen=c(T.sc.listen);
+ const w=c(T.sc.write);p.lv.write=T.free==null?w:Math.round((w+T.free)/2);
+ if(T.spDone){p.lv.speak=T.sp;p.est=false}else{p.lv.speak=Math.floor((p.lv.read+p.lv.listen)/2);p.est=true}
+ p.tested=true;p.stars={read:0,listen:0,write:0,speak:0};p.testedOn=today();
+ save(p);T=null;S.view="result";render();
+}
+function vResult(){
+ const p=player();const o=overall(p);
+ const weak=SK.slice().sort((a,b)=>p.lv[a.k]-p.lv[b.k])[0];
+ return header()+`<div class="band"><div class="wrap hero-res">
+ <div class="card"><p>${esc(p.name)}'s English level</p><div class="badge">${LV[o]}</div><h3>${LVAR[o]}</h3><p>${LVDESC[o]}</p><span class="ar">${LVDESCAR[o]}</span></div>
+ <div class="card"><h3>Skills</h3>${SK.map(s=>`<div class="brow"><span>${s.n}</span><div class="bar"><b style="width:${(p.lv[s.k]+1)*20}%"></b></div><b>${LV[p.lv[s.k]]}</b></div>`).join("")}
+ ${p.est?`<p class="note">Speaking is an estimate from reading and listening, because the microphone wasn't available.</p>`:""}
+ <p>Each station will now ask questions at the level shown here. Practise <b>${weak.n}</b> most: it is the lowest skill right now.</p><span class="ar">كل محطة ستعطيك أسئلة على مستواك في هذه المهارة. ركّز على ${weak.ar} لأنها أضعف مهارة الآن.</span>
+ <button class="hot big" data-a="home">Start the quest</button></div></div>
+ <p class="wrap note">Levels follow the CEFR scale (Starter, A1, A2, B1, B2). This short test gives a rough guide, not an official certificate.</p></div>`;
+}
+
+// ---------- game ----------
+const BANK={read:GR,listen:GL,write:GW,spell:GSP,speak:GS};
+function pickIdx(p,key,len,n){
+ let seen=(p.seen[key]||[]).filter(i=>i<len);
+ let pool=shuf([...Array(len).keys()].filter(i=>!seen.includes(i)));
+ if(pool.length<n){seen=[];pool=shuf([...Array(len).keys()])}
+ const out=pool.slice(0,n);p.seen[key]=seen.concat(out);return out;
+}
+function makeItem(b,tier,idx){
+ if(b==="read")return{t:"mcq",b,tier,idx,q:GR[tier][idx]};
+ if(b==="listen")return{t:"mcq",b,tier,idx,q:GL[tier][idx],listen:1};
+ if(b==="write"){const s=GW[tier][idx];return{t:"build",b,tier,idx,s,pool:shuf(s.replace(/[.?!]$/,"").split(" ").map((w,i)=>({w,i}))),built:[]}}
+ if(b==="spell")return{t:"spell",b,tier,idx,w:GSP[tier][idx]};
+ return{t:"say",b,tier,idx,s:GS[tier][idx]};
+}
+function startRound(k){
+ const p=player();if(!p)return;
+ const tier=clamp(p.lv[k],0,4);let items;
+ if(k==="write")items=shuf([...pickIdx(p,"write-"+tier,GW[tier].length,3).map(i=>makeItem("write",tier,i)),...pickIdx(p,"spell-"+tier,GSP[tier].length,2).map(i=>makeItem("spell",tier,i))]);
+ else items=pickIdx(p,k+"-"+tier,BANK[k][tier].length,5).map(i=>makeItem(k,tier,i));
+ save(p);
+ G={k,tier,items,i:0,ans:null};said="";partial="";speakResult=null;S.view="play";render();
+}
+function startHw(){
+ const p=player();const list=p.hw.items.slice(0,8);if(!list.length)return;
+ G={k:"hw",hw:true,tier:null,items:list.map(m=>makeItem(m.b,m.tier,m.idx)),i:0,ans:null};said="";partial="";speakResult=null;S.view="play";render();
+}
+function vPlay(){
+ const s=G.hw?{st:"Homework practice",howar:"تمرين على أخطائك السابقة"}:SK.find(x=>x.k===G.k);
+ if(G.free)return vFree();
+ const it=G.items[G.i];
+ const prog=`<div class="prog">${G.items.map((_,k)=>`<span class="${k<G.i?"d":""}"></span>`).join("")}</div>`;
+ let inner="";const done=!!it.res;
+ if(it.t==="mcq"){const [text,q,o,a,ar]=it.q;
+  inner=(it.listen?`<div class="speak"><button class="pri big" data-a="sayT" data-v="${esc(text)}">▶ Play</button><button data-a="sayT" data-v="${esc(text)}" data-slow="1">Slowly</button></div>${done?`<div class="passage">${esc(text)}</div>`:""}`:`<div class="passage">${esc(text)}</div>`)+
+  `<h3 style="margin-top:16px">${esc(q)}</h3>${ar&&(!it.listen||done)?`<span class="ar">${esc(ar)}</span>`:""}<div class="opts">${o.map((x,k)=>`<button data-a="gAns" data-v="${k}" class="${done?(k===a?"ok":k===it.pick?"no":""):""}" ${done?"disabled":""}>${esc(x)}</button>`).join("")}</div>`+
+  (done?`<div class="fb ${it.res.ok?"ok":"no"}">${it.res.ok?"Correct!":"The answer is: "+esc(o[a])}</div><button class="pri big" data-a="gNext" data-focus>Next</button>`:"")}
+ else if(it.t==="build"){const end=it.s.match(/[.?!]$/)?.[0]||"";
+  inner=`<h3>Put the words in order.</h3><span class="ar">رتّب الكلمات لتكوين جملة صحيحة. (في الإنجليزي: الصفة قبل الاسم، ولا ننسى is / are)</span>
+  <div class="tok" aria-label="Your sentence">${it.built.map((x,k)=>`<button data-a="unb" data-v="${k}" ${done?"disabled":""}>${esc(x.w)}</button>`).join("")}${it.built.length?`<span style="align-self:center;font-size:22px">${end}</span>`:""}</div>
+  <div class="row">${it.pool.map((x,k)=>`<button data-a="bld" data-v="${k}" ${done?"disabled":""}>${esc(x.w)}</button>`).join("")}</div>
+  ${done?`<div class="fb ${it.res.ok?"ok":"no"}">${it.res.ok?"Correct!":"Correct sentence: "+esc(it.s)}</div><button class="pri big" data-a="gNext" data-focus>Next</button>`:`<div class="row" style="margin-top:14px"><button class="pri big" data-a="chkB" ${it.pool.length?"disabled":""}>Check</button><button data-a="sayT" data-v="${esc(it.s)}">Hint: hear it</button></div>`}`}
+ else if(it.t==="spell"){
+  inner=`<h3>Listen and write the word.</h3><span class="ar">استمع واكتب الكلمة بالإنجليزي.</span><div class="speak"><button class="pri big" data-a="sayT" data-v="${esc(it.w)}">▶ Play</button><button data-a="sayT" data-v="${esc(it.w)}" data-slow="1">Slowly</button></div>
+  <form id="spForm" class="row"><input id="spIn" autocomplete="off" autocapitalize="off" spellcheck="false" ${done?"disabled":"data-focus"} value="${esc(done?it.res.given:"")}" aria-label="Type the word"><button class="pri" ${done?"disabled":""}>Check</button></form>
+  ${done?`<div class="fb ${it.res.ok?"ok":"no"}">${it.res.ok?"Correct!":"It's spelled: <b>"+esc(it.w)+"</b>"}</div><button class="pri big" data-a="gNext" data-focus>Next</button>`:""}`}
+ else inner=`<h3>Say this sentence.</h3><span class="ar">استمع للجملة ثم قلها بصوت واضح.</span>`+sayBlock(it.s,false);
+ const lvTag=G.hw?"Your mistakes":LV[G.tier]+" questions";
+ return header()+`<div class="band"><div class="quiz"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${s.st}</h2><span class="lvl">${lvTag}</span></div><span class="ar">${s.howar}</span>${prog}${inner}</div></div>`;
+}
+function gNext(){
+ G.i++;said="";partial="";speakResult=null;
+ if(G.i>=G.items.length){endRound();S.view="review"}
+ render();
+}
+function endRound(){
+ const p=player();const right=G.items.filter(x=>x.res&&x.res.ok).length;G.right=right;G.msg="";
+ const wrong=G.items.filter(x=>!x.res||!x.res.ok);
+ if(G.hw){
+  const fixed=G.items.filter(x=>x.res&&x.res.ok);
+  p.hw.items=p.hw.items.filter(m=>!fixed.some(x=>x.b===m.b&&x.tier===m.tier&&x.idx===m.idx));
+  if(!p.hw.items.length&&G.items.length){p.xp+=30;G.msg="Homework practice complete! +30 XP"}
+  p.xp+=right*5;
+ }else{
+  const k=G.k;p.xp+=right*10;p.rounds=(p.rounds||0)+1;
+  if(right>=4){p.stars[k]++;if(p.stars[k]>=5){if(p.lv[k]<4){p.lv[k]++;p.stars[k]=0;G.msg="Level up! Your "+SK.find(s=>s.k===k).n.toLowerCase()+" questions are now "+LV[p.lv[k]]+"."}else{p.stars[k]=5;G.msg="Top level! Amazing."}}}
+  addHomework(p,wrong);
+ }
+ save(p);
+ if(wrong.length&&sample)coach(wrong);
+}
+function addHomework(p,wrong){
+ const d=today();const from=SK.find(s=>s.k===G.k).n+" round";
+ for(const it of wrong){
+  if(!p.hw.items.some(m=>m.b===it.b&&m.tier===it.tier&&m.idx===it.idx))p.hw.items.push({b:it.b,tier:it.tier,idx:it.idx});
+  const id=it.b+"-"+it.tier+"-"+it.idx;if(p.hw.tasks.some(t=>t.id===id))continue;
+  let t;
+  if(it.b==="read")t={en:`Read this again out loud two times: “${it.q[0]}” Then answer in a full sentence: ${it.q[1]}`,ar:"اقرأ النص مرتين بصوت عالٍ، ثم أجب بجملة كاملة في دفترك."};
+  else if(it.b==="listen")t={en:"Listen 3 times and write the sentence in your notebook. Then check your answer.",ar:"استمع ٣ مرات واكتب الجملة في دفترك، ثم تحقق من إجابتك.",say:it.q[0],hide:1};
+  else if(it.b==="write")t={en:`Copy this sentence 2 times in your notebook: “${it.s}” Then write one new sentence with the same pattern.`,ar:"انسخ الجملة مرتين في دفترك، ثم اكتب جملة جديدة بنفس الترتيب."};
+  else if(it.b==="spell")t={en:`Write “${it.w}” 5 times in your notebook, then use it in a sentence.`,ar:`اكتب كلمة ${it.w} خمس مرات، ثم استخدمها في جملة.`,say:it.w};
+  else{const miss=it.res&&it.res.miss&&it.res.miss.length?it.res.miss:[];t={en:(miss.length?`Say these words 5 times each: ${miss.join(", ")}. Then `:"")+`Say the whole sentence to someone at home: “${it.s}”`,ar:"قل الكلمات الصعبة ٥ مرات، ثم قل الجملة كاملة لأحد في البيت.",say:it.s}}
+  p.hw.tasks.push(Object.assign({id,from,date:d},t));
+ }
+ const dl=clamp(overall(p),0,4);const did="daily-"+d;
+ if(!p.hw.tasks.some(t=>t.id===did))p.hw.tasks.push({id:did,en:"Daily task: "+DAILY[dl][0],ar:DAILY[dl][1],from:"Daily task",date:d});
+ // keep the list short: drop finished tasks first, then the oldest
+ while(p.hw.tasks.length>10){const i=p.hw.tasks.findIndex(t=>t.done);p.hw.tasks.splice(i>=0?i:0,1)}
+ while(p.hw.items.length>10)p.hw.items.shift();
+}
+function explain(it){
+ const r=it.res||{};
+ if(it.t==="mcq"){const [text,q,o,a,ar]=it.q;
+  return `<p><b>${esc(q)}</b></p><p>You chose: <span class="w-no">${esc(r.given||"no answer")}</span> · Correct: <span class="w-ok">${esc(o[a])}</span></p>
+  ${it.listen?`<p>You heard: “${esc(text)}” ${playBtn(text,"▶ Listen again")}</p>`:`<p class="note">The text: “${esc(text)}”</p>`}${ar?`<span class="ar">${esc(ar)}</span>`:""}`}
+ if(it.t==="build")return `<p>Your sentence: <span class="w-no">${esc(r.given||"")}</span></p><p>Correct: <span class="w-ok">${esc(it.s)}</span></p><p class="note">${TIP_BUILD[0]}</p><span class="ar">${TIP_BUILD[1]}</span>`;
+ if(it.t==="spell"){const g=r.given||"";const diff=[...it.w].map((c,i)=>`<span class="${(g[i]||"").toLowerCase()===c.toLowerCase()?"w-ok":"w-no"}">${esc(c)}</span>`).join("");
+  return `<p>You wrote: <b>${esc(g)}</b> · Correct: <b style="font-size:22px">${diff}</b> ${playBtn(it.w,"▶ Listen")}</p><p class="note">Red letters are where your spelling was different. ${TIP_SPELL[0]}</p><span class="ar">${TIP_SPELL[1]}</span>`}
+ const miss=r.miss||[];
+ return `<p>Sentence: “${esc(it.s)}” ${playBtn(it.s,"▶ Listen")}</p>${miss.length?`<p>Words to practise: <span class="w-no">${esc(miss.join(", "))}</span></p>`:""}<p class="note">${TIP_SAY[0]}</p><span class="ar">${TIP_SAY[1]}</span>`;
+}
+function vReview(){
+ const p=player();const wrong=G.items.filter(x=>!x.res||!x.res.ok);const c=G.coach;
+ const title=G.hw?"Homework practice":SK.find(x=>x.k===G.k).st;
+ return header()+`<div class="band"><div class="quiz">
+ <div class="card" style="text-align:center"><p class="note">${title}</p><h2>${G.right} out of ${G.items.length}</h2>
+ ${G.hw?"":`<span class="ar" style="text-align:center">${G.right>=4?"أحسنت! حصلت على نجمة.":"حاول مرة أخرى لتحصل على نجمة."}</span><p>${starsHtml(p.stars[G.k])}</p><p>${SK.find(s=>s.k===G.k).n} level: <span class="lvl">${LV[p.lv[G.k]]}</span></p>`}
+ ${G.msg?`<p class="fb ok">${esc(G.msg)}</p>`:""}</div>
+ ${wrong.length?`<h3 style="margin-top:20px">Learn from your mistakes</h3><span class="ar">تعلّم من أخطائك: اقرأ الشرح بهدوء.</span>
+ ${c&&c.tip?`<div class="card" style="margin:10px 0"><b>Coach's tip:</b> ${esc(c.tip)}<span class="ar">${esc(c.tip_ar||"")}</span></div>`:(G.coachBusy?`<p class="note">The coach is looking at your mistakes…</p>`:"")}
+ ${wrong.map((it,i)=>`<div class="card" style="margin:10px 0">${explain(it)}${c&&c.why&&c.why[i]?`<div class="fb ok" style="font-weight:400"><b>Why:</b> ${esc(c.why[i].en)}<span class="ar">${esc(c.why[i].ar||"")}</span></div>`:""}</div>`).join("")}
+ ${G.hw?"":`<div class="fb ok" style="font-weight:400">These mistakes were added to your homework on the map${c&&c.task?", with a task from the coach":""}.</div>`}`
+ :`<p class="fb ok" style="margin-top:16px">No mistakes. Excellent work!</p>`}
+ <div class="row" style="justify-content:center;margin-top:16px">${G.hw?(p.hw.items.length?`<button class="hot big" data-a="hwRound">Practise again</button>`:""):`<button class="hot big" data-a="play" data-v="${G.k}">Play again</button>`}<button class="big" data-a="home">See my homework</button>
+ ${!G.hw&&G.k==="write"&&sample?`<button class="big" data-a="freeW">Free writing</button>`:""}</div>
+ ${c?`<p class="note" style="text-align:center">Tips marked “Why” and “Coach” are written by Claude.</p>`:""}</div></div>`;
+}
+async function coach(wrong){
+ const p=player();if(!p)return;const g=G;g.coachBusy=true;
+ const list=wrong.map((it,i)=>{const r=it.res||{};
+  if(it.t==="mcq")return `${i+1}. ${it.listen?"Listening":"Reading"}. Text: "${it.q[0]}" Question: "${it.q[1]}" Student chose: "${r.given||"nothing"}". Correct: "${it.q[2][it.q[3]]}".`;
+  if(it.t==="build")return `${i+1}. Word order. Student wrote: "${r.given}". Correct: "${it.s}".`;
+  if(it.t==="spell")return `${i+1}. Spelling. Student wrote: "${r.given}". Correct: "${it.w}".`;
+  return `${i+1}. Speaking. Target: "${it.s}". Student said: "${r.given||""}".`}).join("\n");
+ const q=`You are a kind English coach for a ${p.age}-year-old Saudi boy whose first language is Arabic. His level is ${LV[clamp(g.tier??overall(p),0,4)]} on the CEFR scale. He just made these mistakes:\n${list}\nFor each mistake explain in one or two very simple English sentences why the correct answer is right (point to the words in the text, the grammar rule, or the sound), and give the same in Arabic. Mention Arabic-speaker traps where relevant (p/b, missing is/are, adjective order, vowels). Then give one short tip and one small homework task (10 minutes, notebook or out loud) that practises his weakest point. Reply with JSON only: {"why":[{"en":"...","ar":"..."}],"tip":"...","tip_ar":"...","task":"...","task_ar":"..."}`;
+ try{const r=await sample.json(q);
+  if(r&&typeof r==="object"){g.coach={why:Array.isArray(r.why)?r.why.map(w=>({en:String(w&&w.en||""),ar:String(w&&w.ar||"")})):[],tip:String(r.tip||""),tip_ar:String(r.tip_ar||""),task:String(r.task||"")};
+   if(r.task&&!g.hw){const id="coach-"+Date.now();p.hw.tasks.push({id,en:"Coach task: "+String(r.task),ar:String(r.task_ar||""),from:"Coach",date:today()});while(p.hw.tasks.length>10){const i=p.hw.tasks.findIndex(t=>t.done);p.hw.tasks.splice(i>=0?i:0,1)}save(p)}}
+ }catch(e){}
+ g.coachBusy=false;if(G===g&&S.view==="review")render();
+}
+function vFree(){
+ const f=G.free;const tier=G.tier??1;
+ return header()+`<div class="band"><div class="quiz"><h2>Free writing</h2><span class="lvl">${LV[tier]}</span><h3 style="margin-top:10px">${FREEP[tier]}</h3><span class="ar">${FREEPAR[tier]}</span>
+ <textarea id="fw" data-focus>${esc(f.text)}</textarea><div class="row"><button class="pri big" data-a="fwChk" ${busy?"disabled":""}>${busy?"Checking…":"Check my writing"}</button><button data-a="home">Back to map</button></div>
+ ${f.res?`<div class="card" style="margin-top:14px"><p><span class="lvl">${esc(f.res.level)}</span> ${esc(f.res.good)}</p><p><b>Fix:</b> ${esc(f.res.fix)}</p><p><b>Better version:</b> ${esc(f.res.corrected)}</p><span class="ar">${esc(f.res.ar)}</span><p class="note">Homework: copy the better version into your notebook.</p></div>`:""}
+ ${f.err?`<p class="note">${esc(f.err)}</p>`:""}<p class="note">Feedback is written by Claude.</p></div></div>`;
+}
+async function grade(prompt,text){
+ const p=player();
+ const q=`You are a kind English teacher for a young Saudi learner (native language Arabic, age ${p?p.age:"unknown"}). The task was: "${prompt}". The student wrote:\n"""${text.slice(0,1500)}"""\nAssess the writing on the CEFR scale. Watch for typical Arabic-speaker errors (missing "is/are", adjective after noun, p/b spelling, missing capitals). Reply with JSON only: {"level":"Starter|A1|A2|B1|B2","good":"one short encouraging sentence in simple English","fix":"the single most important correction, in simple English","corrected":"the student's text corrected, keeping their ideas","ar":"one or two sentences of feedback in Arabic"}`;
+ const r=await sample.json(q);
+ if(!r||typeof r!=="object")throw new Error("bad");
+ return{level:String(r.level||"A1"),good:String(r.good||""),fix:String(r.fix||""),corrected:String(r.corrected||""),ar:String(r.ar||"")};
+}
+
+// ---------- events ----------
+const A={
+ home(){S.view="home";G=null;T=null;stopDict();render()},
+ toggleAr(){S.ar=!S.ar;saveLocal();render()},
+ lock(){S.unl=null;S.cur=null;S.view="home";G=null;T=null;stopDict();saveLocal();render()},
+ pick(v){const p=S.players.find(x=>x.id===v);if(!p)return;if(p.pin){dlg={type:"pin",id:v};render();return}S.cur=v;S.unl=v;saveLocal();render()},
+ forgot(){dlg.reset=true;render()},
+ addDlg(){dlg={type:"add"};render()},closeDlg(){dlg=null;render()},
+ setPinDlg(){dlg={type:"setpin"};render()},
+ delDlg(){dlg={type:"del"};render()},
+ delYes(){const p=player();S.players=S.players.filter(x=>x!==p);if(db&&uid&&p)db.doc("data/users/"+uid+"/"+p.id).delete().catch(()=>{});S.cur=null;S.unl=null;dlg=null;saveLocal();render()},
+ startTest(){T=buildTest();said="";partial="";speakResult=null;S.view="test";render()},
+ skipTest(){const p=player();p.tested=true;p.lv={read:0,listen:0,write:0,speak:0};p.est=true;save(p);render()},
+ sayT(v,b){say(v,!!b.dataset.slow)},
+ tAns(v){const st=T.steps[T.i];if(+v===st.q[3])T.sc[st.sk]++;tNext()},
+ async tFree(){const t=($("#freeTxt")||{}).value||"";T.text=t;if(t.trim().split(/\s+/).length<3){tNext();return}busy=true;render();
+  try{const r=await grade(TEST_FREE,t);T.free=Math.max(0,LV.indexOf(r.level))}catch(e){}busy=false;tNext()},
+ tFreeSkip(){tNext()},
+ tSayNext(){T.spDone++;if(speakResult&&speakResult.pct>=.75)T.sp++;tNext()},
+ tSaySkip(){T.spDone++;tNext()},
+ mic(){if(!dict)return;if(listening){dict.stop().catch(()=>{});return}said="";partial="";speakResult=null;
+  dict.start().catch(e=>{const c=e&&(e.code||e.message);if(c==="not_granted"){dictDenied=true;render()}});},
+ selfOk(){if(S.view==="test"){tNext()}else{G.items[G.i].res={ok:true,given:"(practised out loud)"};gNext()}},
+ selfNo(){if(S.view==="test")tNext();else{G.items[G.i].res={ok:false,given:"(too hard)",miss:[]};gNext()}},
+ gSayNext(){const it=G.items[G.i];const r=speakResult;it.res={ok:!!r&&r.pct>=.75,given:said,miss:r?r.shown.filter((w,k)=>!r.ok[k]).map(w=>w.replace(/[^A-Za-z']/g,"")).filter(Boolean):[]};gNext()},
+ play(v){if(!player()){render();return}if(!player().tested){A.startTest();return}startRound(v)},
+ hwRound(){startHw()},
+ hwTick(v){const p=player();const t=p.hw.tasks[+v];if(!t)return;t.done=!t.done;if(t.done)p.xp+=5;save(p);render()},
+ hwClear(){const p=player();p.hw.tasks=p.hw.tasks.filter(t=>!t.done);save(p);render()},
+ gAns(v){const it=G.items[G.i];if(it.res)return;it.pick=+v;it.res={ok:+v===it.q[3],given:it.q[2][+v]};if(it.listen)say(it.q[0]);render()},
+ gNext(){gNext()},
+ bld(v){const it=G.items[G.i];it.built.push(it.pool.splice(+v,1)[0]);render()},
+ unb(v){const it=G.items[G.i];it.pool.push(it.built.splice(+v,1)[0]);render()},
+ chkB(){const it=G.items[G.i];const want=it.s.replace(/[.?!]$/,"");const got=it.built.map(x=>x.w).join(" ");it.res={ok:got===want,given:got};render()},
+ freeW(){G.free={text:"",res:null};render()},
+ async fwChk(){const t=$("#fw").value;G.free.text=t;G.free.err="";if(t.trim().split(/\s+/).length<3){G.free.err="Write at least one full sentence first.";render();return}
+  busy=true;render();try{G.free.res=await grade(FREEP[G.tier??1],t)}catch(e){G.free.err=e&&e.code==="rate_limited"?"Too many checks just now. Wait a minute and try again.":"Feedback isn't available right now."}busy=false;render()}
+};
+app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;e.preventDefault();const f=A[b.dataset.a];if(f)f(b.dataset.v,b)});
+app.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("g[data-a]")){e.preventDefault();A[e.target.dataset.a](e.target.dataset.v,e.target)}});
+app.addEventListener("submit",e=>{e.preventDefault();const id=e.target.id;
+ if(id==="addForm"){const n=$("#pname").value.trim(),pin=$("#ppin").value.trim();if(!n)return;if(!/^\d{4}$/.test(pin)){dlg.err="The PIN must be 4 digits.";render();return}
+  const p=newPlayer(n,$("#page").value,pin);S.players.push(p);S.cur=p.id;S.unl=p.id;dlg=null;save(p);render()}
+ if(id==="pinForm"){const p=S.players.find(x=>x.id===dlg.id);if(p&&hash($("#pin").value.trim())===p.pin){S.cur=p.id;S.unl=p.id;dlg=null;saveLocal();render()}else{dlg.err="That PIN is not right. Try again.";render()}}
+ if(id==="resetForm"){const p=S.players.find(x=>x.id===dlg.id);if(p&&$("#rst").value.trim().toUpperCase()==="RESET"){p.pin=null;S.cur=p.id;S.unl=p.id;dlg=null;save(p);render()}}
+ if(id==="setPinForm"){const v=$("#npin").value.trim();const p=player();if(p&&/^\d{4}$/.test(v)){p.pin=hash(v);S.unl=p.id;dlg=null;save(p);render()}}
+ if(id==="spForm"){const it=G.items[G.i];const v=$("#spIn").value.trim();if(!v)return;it.res={ok:v.toLowerCase()===it.w.toLowerCase(),given:v};render()}});
+app.addEventListener("input",e=>{if(e.target.id==="freeTxt"&&T)T.text=e.target.value;if(e.target.id==="fw"&&G&&G.free)G.free.text=e.target.value});
+
+function stopDict(){if(dict&&listening)dict.stop().catch(()=>{})}
+function updSaid(){const el=$("#said");if(el)el.textContent=(said+" "+partial).trim()||"…"}
+function evalSay(){
+ const target=S.view==="test"?T&&T.steps[T.i]&&T.steps[T.i].s:G&&G.items[G.i]&&G.items[G.i].s;
+ if(!target)return;speakResult=matchWords(target,said);render();
+}
+
+// ---------- browser speech recognition (website version) ----------
+function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+ let rec=null,p=()=>{},f=()=>{},st=()=>{};
+ return{onPartial(fn){p=fn},onFinal(fn){f=fn},onState(fn){st=fn},
+  start(){return new Promise((res,rej)=>{try{rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+   rec.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)f({text:r[0].transcript});else interim+=r[0].transcript}p({text:interim})};
+   rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){dictDenied=true;rej({code:"not_granted"});render()}};
+   rec.onstart=()=>{st({state:"listening"});res()};
+   rec.onend=()=>{rec=null;st({state:"idle",reason:"stopped"})};
+   rec.start()}catch(e){rej(e)}})},
+  stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()}}}
+
+// ---------- boot ----------
+function start(data){
+ loadLocal();
+ if(data&&data.S){S=Object.assign(S,data.S);S.players=S.players.map(fix);T=data.T||null;G=data.G||null}
+ if((S.view==="test"&&!T)||(S.view==="play"&&!G)||(S.view==="review"&&!G)||!player()&&S.view!=="home")S.view="home";
+ render();
+ use("tts").then(t=>{tts=t});
+ use("sample").then(s=>{sample=s;if(s&&S.view!=="test")render()});
+ use("dictation").then(d=>{d=d||(window.claude?null:webDict());dict=d;if(!d)return;
+  d.onPartial(({text})=>{partial=text;updSaid()});
+  d.onFinal(({text})=>{said=(said+" "+text).trim();partial="";updSaid()});
+  d.onState(({state})=>{const was=listening;listening=state==="listening";if(was&&!listening&&said)evalSay();else render()});
+  if(S.view!=="test")render()});
+ Promise.all([use("db"),use("user")]).then(async([d,u])=>{
+  if(!d||!u)return;try{uid=await u.id()}catch(e){return}if(!uid)return;db=d;
+  let to;try{const snap=await Promise.race([db.collection("data/users/"+uid).get(),new Promise((_,r)=>{to=setTimeout(()=>r("t"),10000)})]);clearTimeout(to);
+   let changed=false;for(const s of snap.docs){const r=s.data();if(!r||!r.id)continue;const i=S.players.findIndex(x=>x.id===r.id);
+    if(i<0){S.players.push(fix(JSON.parse(JSON.stringify(r))));changed=true}else if((r.u||0)>(S.players[i].u||0)){S.players[i]=fix(JSON.parse(JSON.stringify(r)));changed=true}}
+   if(changed){saveLocal();if(S.view==="home")render()}
+  }catch(e){clearTimeout(to)}});
+}
+window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify({S,T,G})));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
