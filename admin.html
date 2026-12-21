@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>English Quest admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff4e2,#101a2e);--ink:light-dark(#2b1a0e,#f6ead8);--mut:light-dark(#7a5c40,#b8a893);
+--card:light-dark(#fffaf2,#1a2742);--line:light-dark(#efd7b4,#2c3b5c);
+--acc:light-dark(#0f7c7a,#3cc7c0);--acc2:light-dark(#e8582c,#ff8a5c);--good:light-dark(#1f8a4c,#5fd38f);--bad:light-dark(#c8402a,#ff7a66)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Baloo Bhaijaan 2",system-ui,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em;font-weight:800}
+h1{font-size:clamp(30px,4.5vw,46px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:20px}
+p{margin:.3em 0 .8em}
+button{font:inherit;color:inherit;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:6px 16px;cursor:pointer;font-weight:600}
+button:hover{border-color:var(--acc)}
+button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:14px;margin:6px 0 22px}
+.fig b{display:block;font-size:clamp(32px,5vw,46px);line-height:1;color:var(--acc2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.lvl{display:inline-block;background:var(--acc);color:#fff;border-radius:10px;padding:0 10px;font-weight:800}
+.tag{display:inline-block;border:2px solid var(--line);border-radius:10px;padding:0 8px;font-size:14px}
+.bad{color:var(--bad)}.good{color:var(--good)}
+.note{font-size:14px;color:var(--mut)}
+.brow{display:grid;grid-template-columns:6.2em minmax(0,1fr) 4.4em 5.4em;gap:8px;align-items:center;margin:5px 0;font-size:15px}
+.bar{height:12px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar b{display:block;height:100%;background:var(--acc)}
+.stars{color:var(--acc2);letter-spacing:1px}.stars i{font-style:normal;color:var(--line)}
+.act{border-top:2px solid var(--line);padding:10px 0}
+.act:first-child{border-top:0}
+details summary{cursor:pointer;color:var(--acc);font-weight:600}
+.mis{margin:6px 0 0;padding-left:18px;font-size:15px}
+.mis li{margin:4px 0}
+.hw{font-size:15px;margin:4px 0}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+ <div class="top"><h1>English Quest admin</h1><div class="row" id="who"></div></div>
+ <div id="out"><p>Loading…</p></div>
+</div></main>
+<script src="vendor/firebase/firebase-app-compat.js"></script>
+<script src="vendor/firebase/firebase-auth-compat.js"></script>
+<script src="vendor/firebase/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const LV=["Starter","A1","A2","B1","B2"];
+const SK=[["read","Reading"],["listen","Listening"],["write","Writing"],["speak","Speaking"]];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const out=document.getElementById("out"),who=document.getElementById("who");
+const toDate=t=>t&&t.toDate?t.toDate():(typeof t==="number"?new Date(t):null);
+const ago=d=>{if(!d)return"never";const m=Math.round((Date.now()-d)/60000);if(m<1)return"just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+" h ago";const dd=Math.round(h/24);return dd===1?"yesterday":dd+" days ago"};
+const fmt=d=>d?d.toLocaleString([], {dateStyle:"medium",timeStyle:"short"}):"";
+const stars=n=>`<span class="stars" aria-label="${n} of 5 stars">${"★".repeat(n)}<i>${"★".repeat(5-n)}</i></span>`;
+const overall=p=>{const v=SK.map(([k])=>(p.lv||{})[k]||0);return Math.round(v.reduce((a,b)=>a+b,0)/4)};
+let players=[],open=new Set(),acts={},unsub=null,fs=null,auth=null;
+
+if(!window.EQ_FIREBASE||!window.firebase){
+ out.innerHTML=`<div class="card"><h2>Setup needed</h2><p>The admin page needs a free Firebase database. Follow the “Admin page setup” steps in the repository's README, then paste your Firebase config into <b>config.js</b>.</p><p class="note">Until then, each player's progress is saved only on their own device.</p></div>`;
+}else{
+ firebase.initializeApp(window.EQ_FIREBASE);
+ auth=firebase.auth();fs=firebase.firestore();
+ auth.onAuthStateChanged(u=>{if(unsub){unsub();unsub=null}
+  if(!u||u.isAnonymous){showSignIn();return}
+  who.innerHTML=`<span class="note">${esc(u.email)}</span><button id="out-btn">Sign out</button>`;
+  document.getElementById("out-btn").onclick=()=>auth.signOut();
+  out.innerHTML=`<p>Loading players…</p>`;
+  const timer=setTimeout(()=>{if(!players.length)out.innerHTML=`<p>Still loading… check your internet connection.</p>`},10000);
+  unsub=fs.collection("players").onSnapshot(snap=>{clearTimeout(timer);players=snap.docs.map(d=>Object.assign({id:d.id},d.data()));draw()},
+   err=>{clearTimeout(timer);out.innerHTML=err&&err.code==="permission-denied"
+    ?`<div class="card"><h2>This account isn't the admin</h2><p>${esc(u.email)} can't see the players. Sign in with the Google account written in the Firebase rules.</p></div>`
+    :`<div class="card"><h2>Couldn't load the players</h2><p class="note">${esc(err&&err.message)}</p></div>`});
+ });
+}
+function showSignIn(){
+ who.innerHTML="";
+ out.innerHTML=`<div class="card" style="max-width:520px"><h2>Sign in</h2><p>Only the admin's Google account can see the players.</p><button class="pri" id="gin">Sign in with Google</button><p class="note" id="gerr"></p></div>`;
+ document.getElementById("gin").onclick=()=>{const pr=new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(pr).catch(e=>{if(e&&/popup/.test(e.code||""))auth.signInWithRedirect(pr);else document.getElementById("gerr").textContent=(e&&e.message)||"Sign-in failed."})};
+}
+function draw(){
+ const list=players.slice().sort((a,b)=>(toDate(b.lastSeen)||0)-(toDate(a.lastSeen)||0));
+ const live=list.filter(p=>!p.removed);
+ const week=live.filter(p=>{const d=toDate(p.lastSeen);return d&&Date.now()-d<7*864e5}).length;
+ const rounds=live.reduce((a,p)=>a+(p.rounds||0),0);
+ const hwLeft=live.reduce((a,p)=>a+((p.hw&&p.hw.tasks)||[]).filter(t=>!t.done).length,0);
+ out.innerHTML=`<div class="figs">
+  <div class="card fig"><b>${live.length}</b>players</div>
+  <div class="card fig"><b>${week}</b>played in the last 7 days</div>
+  <div class="card fig"><b>${rounds}</b>rounds played</div>
+  <div class="card fig"><b>${hwLeft}</b>homework tasks not done</div></div>
+  ${list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="card"><h2>No players yet</h2><p>Players appear here as soon as someone creates a profile in the game.</p></div>`}`;
+ for(const id of open)loadActs(id);
+}
+function card(p){
+ const d=toDate(p.lastSeen);const tasks=(p.hw&&p.hw.tasks)||[];const left=tasks.filter(t=>!t.done).length;const mist=((p.hw&&p.hw.items)||[]).length;
+ const isOpen=open.has(p.id);
+ return `<div class="card"${p.removed?' style="opacity:.6"':""}>
+ <div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(p.name)}</h3>${p.tested?`<span class="lvl">${LV[overall(p)]}</span>`:`<span class="tag">Test not taken</span>`}</div>
+ <p class="note">Age ${esc(p.age)} · ${esc(p.device||"")} · last active ${ago(d)}${p.removed?' · <b class="bad">removed from device</b>':""}${p.hasPin?"":' · <b class="bad">no PIN</b>'}</p>
+ ${SK.map(([k,n])=>{const l=(p.lv||{})[k]||0;return `<div class="brow"><span>${n}</span><div class="bar"><b style="width:${(l+1)*20}%"></b></div><b>${LV[l]}</b>${stars((p.stars||{})[k]||0)}</div>`}).join("")}
+ ${p.est?`<p class="note">Speaking level is an estimate (no microphone in the test).</p>`:""}
+ <p><b>${p.xp||0}</b> XP · <b>${p.rounds||0}</b> round${p.rounds===1?"":"s"} · homework <b class="${left?"bad":"good"}">${left} left</b> of ${tasks.length} · ${mist} mistake${mist===1?"":"s"} to practise${p.testedOn?` · tested ${esc(p.testedOn)}`:""}</p>
+ <button data-id="${esc(p.id)}" aria-expanded="${isOpen}">${isOpen?"Hide details":"Show details"}</button>
+ ${isOpen?`<div style="margin-top:12px">
+  <h3>Homework</h3>${tasks.length?tasks.map(t=>`<div class="hw">${t.done?'<b class="good">✓</b>':'<b class="bad">○</b>'} ${esc(t.en)} <span class="note">· ${esc(t.date||"")}</span></div>`).join(""):`<p class="note">No homework.</p>`}
+  <h3 style="margin-top:14px">Recent activity</h3><div id="act-${esc(p.id)}">${actsHtml(p.id)}</div></div>`:""}
+ </div>`;
+}
+function actsHtml(id){
+ const a=acts[id];if(!a)return `<p class="note">Loading…</p>`;if(a.err)return `<p class="note">${esc(a.err)}</p>`;
+ if(!a.list.length)return `<p class="note">No rounds yet.</p>`;
+ return a.list.map(r=>{const m=r.mistakes||[];const title=r.type==="test"?"Level test":r.type==="homework"?"Homework practice":`${esc(cap(r.skill))} round · ${esc(r.level)}`;
+  const score=r.type==="test"?`Result: <b>${esc(r.overall)}</b> (reading ${LV[(r.levels||{}).read||0]}, listening ${LV[(r.levels||{}).listen||0]}, writing ${LV[(r.levels||{}).write||0]}, speaking ${LV[(r.levels||{}).speak||0]}${r.speakingEstimated?" estimated":""})`:`<b>${r.right} / ${r.total}</b>${r.note?` · ${esc(r.note)}`:""}`;
+  return `<div class="act"><div class="row" style="justify-content:space-between"><b>${title}</b><span class="note">${fmt(toDate(r.at))}</span></div><div>${score}</div>
+  ${m.length?`<details><summary>${m.length} mistake${m.length>1?"s":""}</summary><ul class="mis">${m.map(x=>`<li><span class="tag">${esc(x.type)}</span> ${x.question?esc(x.question)+" · ":""}answered <b class="bad">${esc(x.given||"nothing")}</b>, correct <b class="good">${esc(x.correct)}</b>${x.missed?` · missed words: ${esc(x.missed)}`:""}</li>`).join("")}</ul></details>`:""}</div>`}).join("");
+}
+const cap=s=>({read:"Reading",listen:"Listening",write:"Writing",speak:"Speaking"})[s]||s||"";
+function loadActs(id){
+ if(acts[id]&&acts[id].loading)return;
+ acts[id]=Object.assign(acts[id]||{list:[]},{loading:true});
+ fs.collection("players").doc(id).collection("rounds").orderBy("at","desc").limit(30).get()
+  .then(s=>{acts[id]={list:s.docs.map(d=>d.data())}})
+  .catch(e=>{acts[id]={list:[],err:"Couldn't load activity: "+((e&&e.message)||"error")}})
+  .then(()=>{const el=document.getElementById("act-"+id);if(el)el.innerHTML=actsHtml(id)});
+}
+out.addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;const id=b.dataset.id;
+ if(open.has(id))open.delete(id);else{open.add(id);delete acts[id]}draw()});
+}
+</script>
+</body>
+</html>

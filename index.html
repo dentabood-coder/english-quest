@@ -97,6 +97,11 @@ details{margin-inline-start:6px;align-self:center}summary{cursor:pointer;color:v
 </head>
 <body>
 <main id="app"><div class="band"><h1>English Quest</h1><p>Loading…</p></div></main>
+<script src="vendor/firebase/firebase-app-compat.js"></script>
+<script src="vendor/firebase/firebase-auth-compat.js"></script>
+<script src="vendor/firebase/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
 <script>
 {
 // ---------- data ----------
@@ -313,6 +318,8 @@ function matchWords(target,said){
 }
 const starsHtml=n=>`<span class="stars" aria-label="${n} of 5 stars">${"★".repeat(n)}<i>${"★".repeat(5-n)}</i></span>`;
 const today=()=>new Date().toLocaleDateString();
+const cloudLog=(p,e)=>{if(p&&window.EQCloud)EQCloud.log(p,e)};
+const msum=it=>{const r=it.res||{};if(it.t==="mcq")return{type:it.listen?"listening":"reading",question:it.q[1],text:it.q[0],given:r.given||"",correct:it.q[2][it.q[3]]};if(it.t==="build")return{type:"word order",given:r.given||"",correct:it.s};if(it.t==="spell")return{type:"spelling",given:r.given||"",correct:it.w};return{type:"speaking",given:r.given||"",correct:it.s,missed:(r.miss||[]).join(", ")}};
 
 // ---------- state ----------
 let S={players:[],cur:null,unl:null,view:"home",ar:true};
@@ -326,7 +333,7 @@ function newPlayer(name,age,pin){return{id:"p"+Date.now().toString(36)+Math.rand
 function fix(p){p.seen=p.seen||{};p.hw=p.hw||{tasks:[],items:[]};p.hw.tasks=p.hw.tasks||[];p.hw.items=p.hw.items||[];return p}
 
 function saveLocal(){try{localStorage.setItem("eq-players",JSON.stringify(S.players));localStorage.setItem("eq-cur",S.cur||"");localStorage.setItem("eq-ar",S.ar?"1":"0")}catch(e){}}
-function save(p){if(p)p.u=Date.now();saveLocal();if(db&&uid&&p){db.doc("data/users/"+uid+"/"+p.id).set(JSON.parse(JSON.stringify(p))).catch(()=>{})}}
+function save(p){if(p)p.u=Date.now();saveLocal();if(p&&window.EQCloud)EQCloud.save(p);if(db&&uid&&p){db.doc("data/users/"+uid+"/"+p.id).set(JSON.parse(JSON.stringify(p))).catch(()=>{})}}
 function loadLocal(){try{const a=JSON.parse(localStorage.getItem("eq-players")||"[]");if(Array.isArray(a))S.players=a.map(fix);S.cur=localStorage.getItem("eq-cur")||null;const ar=localStorage.getItem("eq-ar");if(ar!==null)S.ar=ar==="1"}catch(e){}}
 
 // ---------- speech ----------
@@ -450,7 +457,7 @@ function finishTest(){
  const w=c(T.sc.write);p.lv.write=T.free==null?w:Math.round((w+T.free)/2);
  if(T.spDone){p.lv.speak=T.sp;p.est=false}else{p.lv.speak=Math.floor((p.lv.read+p.lv.listen)/2);p.est=true}
  p.tested=true;p.stars={read:0,listen:0,write:0,speak:0};p.testedOn=today();
- save(p);T=null;S.view="result";render();
+ save(p);cloudLog(p,{type:"test",levels:Object.assign({},p.lv),overall:LV[overall(p)],speakingEstimated:!!p.est,scores:Object.assign({},T.sc),speakingPassed:T.sp,speakingTried:T.spDone});T=null;S.view="result";render();
 }
 function vResult(){
  const p=player();const o=overall(p);
@@ -533,6 +540,7 @@ function endRound(){
   addHomework(p,wrong);
  }
  save(p);
+ cloudLog(p,{type:G.hw?"homework":"round",skill:G.hw?"mixed":G.k,level:G.hw?"":LV[G.tier],right,total:G.items.length,levelNow:G.hw?"":LV[p.lv[G.k]],note:G.msg||"",mistakes:wrong.map(msum)});
  if(wrong.length&&sample)coach(wrong);
 }
 function addHomework(p,wrong){
@@ -615,12 +623,12 @@ const A={
  home(){S.view="home";G=null;T=null;stopDict();render()},
  toggleAr(){S.ar=!S.ar;saveLocal();render()},
  lock(){S.unl=null;S.cur=null;S.view="home";G=null;T=null;stopDict();saveLocal();render()},
- pick(v){const p=S.players.find(x=>x.id===v);if(!p)return;if(p.pin){dlg={type:"pin",id:v};render();return}S.cur=v;S.unl=v;saveLocal();render()},
+ pick(v){const p=S.players.find(x=>x.id===v);if(!p)return;if(p.pin){dlg={type:"pin",id:v};render();return}S.cur=v;S.unl=v;save(p);render()},
  forgot(){dlg.reset=true;render()},
  addDlg(){dlg={type:"add"};render()},closeDlg(){dlg=null;render()},
  setPinDlg(){dlg={type:"setpin"};render()},
  delDlg(){dlg={type:"del"};render()},
- delYes(){const p=player();S.players=S.players.filter(x=>x!==p);if(db&&uid&&p)db.doc("data/users/"+uid+"/"+p.id).delete().catch(()=>{});S.cur=null;S.unl=null;dlg=null;saveLocal();render()},
+ delYes(){const p=player();if(p&&window.EQCloud)EQCloud.remove(p);S.players=S.players.filter(x=>x!==p);if(db&&uid&&p)db.doc("data/users/"+uid+"/"+p.id).delete().catch(()=>{});S.cur=null;S.unl=null;dlg=null;saveLocal();render()},
  startTest(){T=buildTest();said="";partial="";speakResult=null;S.view="test";render()},
  skipTest(){const p=player();p.tested=true;p.lv={read:0,listen:0,write:0,speak:0};p.est=true;save(p);render()},
  sayT(v,b){say(v,!!b.dataset.slow)},
@@ -653,7 +661,7 @@ app.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.m
 app.addEventListener("submit",e=>{e.preventDefault();const id=e.target.id;
  if(id==="addForm"){const n=$("#pname").value.trim(),pin=$("#ppin").value.trim();if(!n)return;if(!/^\d{4}$/.test(pin)){dlg.err="The PIN must be 4 digits.";render();return}
   const p=newPlayer(n,$("#page").value,pin);S.players.push(p);S.cur=p.id;S.unl=p.id;dlg=null;save(p);render()}
- if(id==="pinForm"){const p=S.players.find(x=>x.id===dlg.id);if(p&&hash($("#pin").value.trim())===p.pin){S.cur=p.id;S.unl=p.id;dlg=null;saveLocal();render()}else{dlg.err="That PIN is not right. Try again.";render()}}
+ if(id==="pinForm"){const p=S.players.find(x=>x.id===dlg.id);if(p&&hash($("#pin").value.trim())===p.pin){S.cur=p.id;S.unl=p.id;dlg=null;save(p);render()}else{dlg.err="That PIN is not right. Try again.";render()}}
  if(id==="resetForm"){const p=S.players.find(x=>x.id===dlg.id);if(p&&$("#rst").value.trim().toUpperCase()==="RESET"){p.pin=null;S.cur=p.id;S.unl=p.id;dlg=null;save(p);render()}}
  if(id==="setPinForm"){const v=$("#npin").value.trim();const p=player();if(p&&/^\d{4}$/.test(v)){p.pin=hash(v);S.unl=p.id;dlg=null;save(p);render()}}
  if(id==="spForm"){const it=G.items[G.i];const v=$("#spIn").value.trim();if(!v)return;it.res={ok:v.toLowerCase()===it.w.toLowerCase(),given:v};render()}});

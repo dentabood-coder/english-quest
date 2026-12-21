@@ -1,0 +1,28 @@
+rules_version = '2';
+// English Quest database rules.
+// Replace YOUR_EMAIL@gmail.com with the Google account that may open admin.html.
+// Players' devices sign in anonymously: each device can only create and change its own players.
+// Only the admin can read everything.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "YOUR_EMAIL@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+    function isOwner(data) {
+      return request.auth != null && data.owner == request.auth.uid;
+    }
+    match /players/{playerId} {
+      allow read: if isAdmin() || isOwner(resource.data);
+      allow create: if isOwner(request.resource.data);
+      allow update: if isOwner(resource.data) && isOwner(request.resource.data);
+      allow delete: if isAdmin();
+      match /rounds/{roundId} {
+        allow read, delete: if isAdmin();
+        allow create: if isOwner(request.resource.data)
+          && get(/databases/$(database)/documents/players/$(playerId)).data.owner == request.auth.uid;
+      }
+    }
+  }
+}
