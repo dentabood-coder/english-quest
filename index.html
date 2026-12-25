@@ -325,7 +325,7 @@ const msum=it=>{const r=it.res||{};if(it.t==="mcq")return{type:it.listen?"listen
 let S={players:[],cur:null,unl:null,view:"home",ar:true};
 let T=null,G=null,dlg=null;
 let tts=null,dict=null,sample=null,db=null,uid=null;
-let listening=false,said="",partial="",dictDenied=false,speakResult=null,busy=false;
+let listening=false,said="",partial="",dictDenied=false,speakResult=null,busy=false,heardNothing=false;
 
 function rawPlayer(){return S.players.find(p=>p.id===S.cur)||null}
 function player(){const p=rawPlayer();return p&&(!p.pin||S.unl===p.id)?p:null}
@@ -447,10 +447,10 @@ function sayBlock(s,isTest){
  return `<div class="passage">${r?r.shown.map((w,k)=>`<span class="${r.ok[k]?"w-ok":"w-no"}">${esc(w)}</span>`).join(" "):esc(s)}</div>
  <div class="speak"><button data-a="sayT" data-v="${esc(s)}">▶ Hear it</button><button data-a="sayT" data-v="${esc(s)}" data-slow="1">Slowly</button></div>
  ${dict&&!dictDenied?`<div class="row" style="gap:16px"><button class="mic ${listening?"on":""}" data-a="mic" aria-pressed="${listening}">${listening?"Stop":"Speak"}</button><div style="flex:1"><div class="note">You said:</div><div id="said" style="font-size:19px;min-height:30px">${esc((said+" "+partial).trim())||"…"}</div></div></div>
- ${r?`<div class="fb ${r.pct>=.75?"ok":"no"}">${Math.round(r.pct*100)}% of the words matched. ${r.pct>=.75?"Great job!":"Try the red words again."}</div><div class="row"><button data-a="mic">Try again</button><button class="pri big" data-a="${isTest?"tSayNext":"gSayNext"}">Next</button></div>`:(isTest?`<button class="note" data-a="tSaySkip">Skip this sentence</button>`:"")}`
+ ${r?`<div class="fb ${r.pct>=.75?"ok":"no"}">${Math.round(r.pct*100)}% of the words matched. ${r.pct>=.75?"Great job!":"Try the red words again."}</div><div class="row"><button data-a="mic">Try again</button><button class="pri big" data-a="${isTest?"tSayNext":"gSayNext"}">Next</button></div>`:`${heardNothing&&!listening?`<div class="fb no">I didn't hear anything. Tap Speak, say the sentence, then wait a second.<span class="ar">لم أسمع شيئًا. اضغط Speak وقل الجملة ثم انتظر قليلًا.</span></div>`:""}<div class="row" style="margin-top:10px"><button data-a="${isTest?"tSaySkip":"gSaySkip"}">Skip this sentence</button></div>`}`
  :`<p class="note">The microphone isn't available here, so this is practice only: say the sentence out loud, then tap a button.</p><span class="ar">الميكروفون غير متاح هنا، قلها بصوت عالٍ ثم اضغط.</span><div class="row"><button class="pri big" data-a="selfOk">I said it!</button><button data-a="selfNo">Too hard</button></div>`}`;
 }
-function tNext(){T.i++;said="";partial="";speakResult=null;if(T.i>=T.steps.length)finishTest();else render()}
+function tNext(){T.i++;said="";partial="";speakResult=null;heardNothing=false;if(T.i>=T.steps.length)finishTest();else render()}
 function finishTest(){
  const p=player();const c=x=>[0,0,1,1,2,2,3,3,4][x];
  p.lv.read=c(T.sc.read);p.lv.listen=c(T.sc.listen);
@@ -522,7 +522,7 @@ function vPlay(){
  return header()+`<div class="band"><div class="quiz"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${s.st}</h2><span class="lvl">${lvTag}</span></div><span class="ar">${s.howar}</span>${prog}${inner}</div></div>`;
 }
 function gNext(){
- G.i++;said="";partial="";speakResult=null;
+ G.i++;said="";partial="";speakResult=null;heardNothing=false;
  if(G.i>=G.items.length){endRound();S.view="review"}
  render();
 }
@@ -637,11 +637,12 @@ const A={
   try{const r=await grade(TEST_FREE,t);T.free=Math.max(0,LV.indexOf(r.level))}catch(e){}busy=false;tNext()},
  tFreeSkip(){tNext()},
  tSayNext(){T.spDone++;if(speakResult&&speakResult.pct>=.75)T.sp++;tNext()},
- tSaySkip(){T.spDone++;tNext()},
- mic(){if(!dict)return;if(listening){dict.stop().catch(()=>{});return}said="";partial="";speakResult=null;
+ tSaySkip(){stopDict();T.spDone++;tNext()},
+ mic(){if(!dict)return;if(listening){dict.stop().catch(()=>{});return}said="";partial="";speakResult=null;heardNothing=false;
   dict.start().catch(e=>{const c=e&&(e.code||e.message);if(c==="not_granted"){dictDenied=true;render()}});},
  selfOk(){if(S.view==="test"){tNext()}else{G.items[G.i].res={ok:true,given:"(practised out loud)"};gNext()}},
  selfNo(){if(S.view==="test")tNext();else{G.items[G.i].res={ok:false,given:"(too hard)",miss:[]};gNext()}},
+ gSaySkip(){stopDict();const it=G.items[G.i];it.res={ok:false,given:"(skipped)",miss:[]};gNext()},
  gSayNext(){const it=G.items[G.i];const r=speakResult;it.res={ok:!!r&&r.pct>=.75,given:said,miss:r?r.shown.filter((w,k)=>!r.ok[k]).map(w=>w.replace(/[^A-Za-z']/g,"")).filter(Boolean):[]};gNext()},
  play(v){if(!player()){render();return}if(!player().tested){A.startTest();return}startRound(v)},
  hwRound(){startHw()},
@@ -678,12 +679,17 @@ function evalSay(){
 function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
  let rec=null,p=()=>{},f=()=>{},st=()=>{};
  return{onPartial(fn){p=fn},onFinal(fn){f=fn},onState(fn){st=fn},
-  start(){return new Promise((res,rej)=>{try{rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-   rec.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)f({text:r[0].transcript});else interim+=r[0].transcript}p({text:interim})};
-   rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){dictDenied=true;rej({code:"not_granted"});render()}};
-   rec.onstart=()=>{st({state:"listening"});res()};
-   rec.onend=()=>{rec=null;st({state:"idle",reason:"stopped"})};
-   rec.start()}catch(e){rej(e)}})},
+  start(){return new Promise((res,rej)=>{try{
+   const r=new SR();rec=r;let last="",gotFinal=false,timer=null,started=false;
+   r.lang="en-US";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+   r.onresult=e=>{let fin="",interim="";for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=" "+x[0].transcript;else interim+=" "+x[0].transcript}
+    fin=fin.trim();interim=interim.trim();
+    if(fin){gotFinal=true;last="";p({text:""});f({text:fin});try{r.stop()}catch(_){}}
+    else{last=interim;p({text:interim})}};
+   r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){dictDenied=true;if(!started)rej({code:"not_granted"});render()}};
+   r.onstart=()=>{started=true;st({state:"listening"});res();timer=setTimeout(()=>{try{r.stop()}catch(_){}},12000)};
+   r.onend=()=>{clearTimeout(timer);if(!gotFinal&&last){p({text:""});f({text:last})}if(rec===r)rec=null;st({state:"idle",reason:"stopped"})};
+   r.start()}catch(e){rej(e)}})},
   stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()}}}
 
 // ---------- boot ----------
@@ -697,7 +703,7 @@ function start(data){
  use("dictation").then(d=>{d=d||(window.claude?null:webDict());dict=d;if(!d)return;
   d.onPartial(({text})=>{partial=text;updSaid()});
   d.onFinal(({text})=>{said=(said+" "+text).trim();partial="";updSaid()});
-  d.onState(({state})=>{const was=listening;listening=state==="listening";if(was&&!listening&&said)evalSay();else render()});
+  d.onState(({state})=>{const was=listening;listening=state==="listening";if(was&&!listening){if(!said&&partial)said=partial;partial="";if(said.trim()){heardNothing=false;evalSay()}else{heardNothing=true;render()}}else render()});
   if(S.view!=="test")render()});
  Promise.all([use("db"),use("user")]).then(async([d,u])=>{
   if(!d||!u)return;try{uid=await u.id()}catch(e){return}if(!uid)return;db=d;
